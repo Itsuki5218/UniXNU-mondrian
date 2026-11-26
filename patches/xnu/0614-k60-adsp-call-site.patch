@@ -1,0 +1,22 @@
+--- a/bsd/kern/kern_exec.c
++++ b/bsd/kern/kern_exec.c
+@@ -7832,6 +7832,19 @@
+ 		extern int k60_metal_deploy(proc_t, user_addr_t);
+ 
+ 		(void)k60_metal_deploy(p, scratch);
++	}
++	/* 0614: bring up the ADSP and read the touch rail once Data is mounted.
++	 * The rail probe is opt-in (HR-01): an ordinary boot never maps 0x17a20000. */
++	{
++		extern int k60_adsp_probe_from_handoff(void);
++		extern int k60_rail_probe(void);
++		int pong_rail_probe = 0;
++
++		(void)k60_adsp_probe_from_handoff();
++		if (PE_parse_boot_argn("pong_rail_probe", &pong_rail_probe,
++		    sizeof (pong_rail_probe)) && pong_rail_probe != 0) {
++			(void)k60_rail_probe();
++		}
+ 	}
+ 	native_owner_data_stage = 3;
+ 	error = vnode_lookup("/private/var", 0, &data_root, vfs_context_current());

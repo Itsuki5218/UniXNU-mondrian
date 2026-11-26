@@ -1,0 +1,19 @@
+
+- [ADSP-PAS1.md](audio/ADSP-PAS1.md) — PAS1 的 SCM 常量与调用序列
+- [ADSP-MD0.md](audio/ADSP-MD0.md) — `vmd0`/`md0` 载体为什么读不通（外部中止、页单位、IO_MAP 上限）
+- [ADSP-CARRIER.md](audio/ADSP-CARRIER.md) — ADSP 固件载体决策：固定物理地址 + ADT 常量，已排除的三条路
+- [ADSP-CLAIMS.toml](audio/ADSP-CLAIMS.toml) — 8 条可核对断言，`scripts/check-adsp-claims.py` 逐条校验
+- [ADSP-RAIL-INHERITANCE.md](audio/ADSP-RAIL-INHERITANCE.md) — ADSP 的 LCX/LMX 供电继承取证：哪两条轨、只读怎么读、什么算证明、何时可读，以及 `resources()` 跑在 Data 挂载之前的时序事实
+- [ADSP-RAIL-SAMPLER-AUDIT.md](audio/ADSP-RAIL-SAMPLER-AUDIT.md) — DRV-2 来源/字段矩阵、请求与供电证据边界、9 个 helper 及 10 个 KERNEL entry 反例；当前采样器仍阻塞
+- [ADSP-BRINGUP-PLAN-V2.md](audio/ADSP-BRINGUP-PLAN-V2.md) — QMP/aggre2/带宽的确切来源、路线 C 上机最小观测清单、路线 B 调用图与 0602 电池读点、SCM/装载文档修正清单
+- [ADSP-ROUTE-A.md](audio/ADSP-ROUTE-A.md) — 路线 A 实现记录：QMP load_state、cmd-db lcx/lmx、RSC v2/TCS4 两轨投票、失败 -63 与 host 单测覆盖
+- [GLINK-HANDOFF.md](battery/GLINK-HANDOFF.md) — 104 字节 `k60-adsp-glink-handoff` lease 的字节布局与生产者要求
+- [PMIC-GLINK-SERVICE.md](battery/PMIC-GLINK-SERVICE.md) — L1 `pmic_glink` 服务层契约：client `battery_charger`/`0x800a`、24/28/16/144 B 帧、250 jiffies 完成语义、与上游 `qcom_battmgr` 的三方对照、两处真实缺口
+- [display/RESEARCH.md](display/RESEARCH.md) — 显示结论层：面板 m11a（1440x3200 / DSC cmd / 单 DSI / 三档 60·90·120）、5 条供电轨、DSI/MDP 基址、绝不可抄的 Sharp/zizhan 数值
+- [storage/RESEARCH.md](storage/RESEARCH.md) — 存储结论层：UFS PHY `0x1d80000` + `qmp-v4-cape`、控制器/ICE/HWKM、与 liuqin 的双源交叉验证、只读待核对项
+- [memory/RESEARCH.md](memory/RESEARCH.md) — 内存布局结论层：DDR 保留区与寄存器窗口，以及**跨板边界**（DXE Heap / Kernel 绝不可跨板抄）
+- [POWER-RPMH-LDOC2.md](touch/POWER-RPMH-LDOC2.md) — `pm8350c_l2`（触摸 IOVDD 1.8 V）如何从 AP 侧通过 RPMh TCS3 投票点亮：硬件常量、v2 寄存器布局、11 步投票序列、ACK 之后的 observer 验证、Berlin D 上电时序、SPI 引脚角色、八个已知陷阱
+- [bt/RESEARCH.md](bt/RESEARCH.md) — 蓝牙结论层：QCA6490 的 GENI UART 真值、固件族、官方组件分工
+- [bt/HANDOFF.md](bt/HANDOFF.md) — 蓝牙线交接：每一步的判据、缺口与恢复第一步
+- [bt/S4-SPEC.md](bt/S4-SPEC.md) — 蓝牙 S4 规格与沿革：传输层 ABI、电源节点、改速、官方启动参数
+- [bt/MARCONI-AOP-GAP.md](bt/MARCONI-AOP-GAP.md) — marconi-bt 是 AOP/SPU 控制通道，不是 HCI 端点

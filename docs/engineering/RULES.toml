@@ -1,0 +1,1210 @@
+# P-155 的行数预算基线。check-patch-series.py 从本文件顶层读这个键；
+# 它在 main 上从未存在过，于是每次运行都打印「未记录基线…跳过」并返回 0
+# —— 门禁登记了，却什么也没检查（P-190/P-204 同形）。
+# 2026-11-19 实测：42 个 series 补丁改 bsd/kern/kern_exec.c，净 +1779。
+# 审计分支记的是 1713（当时 41 个补丁），已过时；基线只负责让「下一次
+# 非预期的位移」变红，所以取当前真值。
+expected_kern_exec_delta = 1779
+
+# 覆盖检查的起点。check-rules.py 一直 `registry.get("grandfather_through", 0)`，
+# 而 main 上从来没有写过这个键 ⇒ grand 恒为 0，「起点之后的坑必须有门禁」退化成
+# 「所有坑都必须有门禁」，一次性报出 49 条老条目，构建因此被拒（P-256）。
+# 这个数不是猜的：ad527fd0e（2026-11-12 17:41，引入这段覆盖的提交）里的
+# PITFALLS.md 最大编号就是 P-155，所以 P-155 及以下正是「门禁能覆盖时就已经
+# 存在的坑」。复算命令：
+#   git show ad527fd0e:docs/engineering/PITFALLS.md | grep -oE '^#{2,3} P-[0-9]{3}' | sort | tail -1
+# 高于这一行的坑必须带 check 或带理由的 waiver；scripts/tests/test-rules-grandfather.py
+# 会把这个数与该提交重新比对，手改无效。
+grandfather_through = 155
+
+
+[[rule]]
+id = "iron-1"
+kind = "iron"
+source = "AGENTS.md:iron-1"
+statement = "Nothing durable lives in /tmp."
+check = "python3 scripts/check-tmp-artifacts.py"
+
+[[rule]]
+id = "iron-2"
+kind = "iron"
+source = "AGENTS.md:iron-2"
+statement = "Source is tracked and pushed before the next step."
+check = "python3 scripts/check-tree-clean.py"
+
+[[rule]]
+id = "iron-3"
+kind = "iron"
+source = "AGENTS.md:iron-3"
+statement = "Follow the eight-step process; no flashing without step 7."
+check = "python3 scripts/eight-step-gate.py --build"
+
+[[rule]]
+id = "iron-4"
+kind = "iron"
+source = "AGENTS.md:iron-4"
+statement = "Check the official component catalog before writing a driver."
+check = "python3 scripts/porting-gate.py --quick --for-build ${K60_PORTING_ARGS:-}"
+
+[[rule]]
+id = "iron-5"
+kind = "iron"
+source = "AGENTS.md:iron-5"
+statement = "The build input and the repository never diverge."
+check = "python3 scripts/sync-device-input.py --check"
+
+[[rule]]
+id = "iron-6"
+kind = "iron"
+source = "AGENTS.md:iron-6"
+statement = "Every upstream pickup is triaged and recorded."
+check = "python3 scripts/check-upstream-triage.py"
+
+[[rule]]
+id = "iron-7"
+kind = "iron"
+source = "AGENTS.md:iron-7"
+statement = "A snapshot tag exists for the state a build or flash starts from."
+check = "python3 scripts/check-snapshot-tag.py"
+
+[[rule]]
+id = "iron-8"
+kind = "iron"
+source = "AGENTS.md:iron-8"
+statement = "A boot without the serial console is a blind experiment."
+check = "python3 scripts/check-boot-procedure.py"
+
+# ------------------------------------------------------------------ pitfalls
+
+[[rule]]
+id = "hard-1"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★1"
+statement = "先整篇读，禁止先 grep"
+waiver = "整篇读 vs 先 grep 是人的行为，无法从仓库状态判定；改成「每次改文件前必须引用文件:行号」，由 ★2 的检查覆盖"
+
+[[rule]]
+id = "hard-2"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★2"
+statement = "任何改动必须能指出「文件:行号」依据"
+waiver = "依据引用格式可被脚本检查，但判据是语义的；等有人写出「每个改动都带 file:line」的机器可读清单再加检查"
+
+[[rule]]
+id = "hard-3"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★3"
+statement = "先抄清单逐条执行，禁止跳步"
+waiver = "跳步由八步流程门禁兜底（iron-3），清单本身无法机器判定"
+
+[[rule]]
+id = "hard-4"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★4"
+statement = "选型必须有同型设备的成功证据"
+waiver = "同型设备成功证据属于调研结论，靠 research-gate 的证据字段间接保证"
+
+[[rule]]
+id = "hard-5"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★5"
+statement = "变动必须及时 commit"
+check = "python3 scripts/check-tree-clean.py"
+
+[[rule]]
+id = "hard-6"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★6"
+statement = "用户重复交代同一件事 = 文档缺陷，立刻补进去"
+waiver = "「用户重复交代 = 文档缺陷」需要一个对话记录输入源，仓库里没有"
+
+[[rule]]
+id = "hard-7"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★7"
+statement = "动外部资源前先探活"
+waiver = "探活是运行期动作；可检查的形式是脚本里先 ping 再操作，尚未统一写法"
+
+[[rule]]
+id = "hard-8"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★8"
+statement = "boot-args 硬上限 608 字符，加参数前必须量长度"
+check = "python3 scripts/check-boot-args.py"
+
+[[rule]]
+id = "hard-9"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★9"
+statement = "分支卫生、及时合并 main、README/porting.toml 随现状更新"
+check = "python3 scripts/check-docs.py"
+
+[[rule]]
+id = "hard-10"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★10"
+statement = "commit 之后必须 push：本地提交不等于成果存在"
+check = "python3 scripts/check-tree-clean.py"
+
+[[rule]]
+id = "hard-11"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★11"
+statement = "push 必须在 Windows 侧执行，WSL 里的 git 没有凭据会静默挂起"
+check = "python3 scripts/check-tree-clean.py"
+
+[[rule]]
+id = "hard-12"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★12"
+statement = "能复用的工具、流程、命令，立刻写文档——不要等用户提醒"
+waiver = "「能复用的工具立刻写文档」不可判定；docs 门禁只能保证已写的文档不烂"
+
+[[rule]]
+id = "hard-13"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★13"
+statement = "遇到坑必须**当轮**写进文档，且必须升为可检索的条目"
+waiver = "坑必须当轮记录，由 RULES.toml 的覆盖检查间接保证（新坑不登记即失败）"
+
+[[rule]]
+id = "hard-14"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★14"
+statement = "构建链的四个真相源，改错地方等于没改"
+waiver = "四个真相源的具体路径随仓库演进，写死后会像 P-154 一样过期"
+
+[[rule]]
+id = "hard-15"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★15"
+statement = "补丁格式有三个 git apply 硬性要求，错一个就返工"
+check = "python3 scripts/check-patch-series.py"
+
+[[rule]]
+id = "hard-16"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★16"
+statement = "门控开关：先查「哪个函数读哪个 arg」，再谈为什么没生效"
+waiver = "门控开关要先查哪个函数读哪个 arg，属于调试方法而非仓库性质"
+
+[[rule]]
+id = "hard-17"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★17"
+statement = "MMIO 三件事：窗口要够大、偏移要真实、地址要虚拟"
+waiver = "MMIO 三件事需要运行期窗口信息，静态不可判定"
+
+[[rule]]
+id = "hard-18"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★18"
+statement = "硬件协议层：先反编译控制器，再写协议；同型号可抄但要核对"
+waiver = "「先反编译控制器」是过程要求；可检查的替代是 porting.toml 的 catalog 字段（iron-4）"
+
+[[rule]]
+id = "hard-19"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★19"
+statement = "证据判定：日志里没有 ≠ 没运行；单一字段不判完成度"
+waiver = "证据判定标准，可被八步流程 ⑦ 的 artifact_check 部分覆盖"
+
+[[rule]]
+id = "hard-20"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★20"
+statement = "init / 用户态：不重编能手工作的二进制，用内核侧做"
+waiver = "init 侧取舍属于设计判断"
+
+[[rule]]
+id = "hard-21"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★21"
+statement = "subagent 只能做「单窗口可完成 + 必须产出文件」的任务"
+waiver = "subagent 任务边界靠 SUBAGENT-DELIVERABLES 台账，已由 check-subagent-ledger.py 覆盖"
+
+[[rule]]
+id = "hard-22"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★22"
+statement = "仓库与同步：push 在 Windows、pull 要真拉、版本要先对齐"
+waiver = "仓库同步流程由全量同步任务与 iron-5 覆盖"
+
+[[rule]]
+id = "hard-23"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★23"
+statement = "不要重复造轮子：先查 zizhan / 官方仓库 / 本地工具"
+waiver = "「先查有没有现成的」需要 catalog 查询记录，属于 iron-4 的 porting-gate 范围"
+
+[[rule]]
+id = "hard-24"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★24"
+statement = "改构建脚本前必须 `diff -u` 黄金脚本"
+waiver = "改构建脚本前 diff 黄金脚本，可用 git diff 事后检查，但无法证明人看过"
+
+[[rule]]
+id = "hard-25"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★25"
+statement = "「能编过」不等于「能运行」：运行时判据优先"
+waiver = "「能编过 ≠ 能运行」由八步流程 ⑧ 上机门禁覆盖"
+
+[[rule]]
+id = "hard-26"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★26"
+statement = "往文件系统放东西之前，先查构建脚本怎么放的"
+waiver = "往文件系统放东西前先查构建脚本怎么放，属于过程要求"
+
+[[rule]]
+id = "hard-27"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★27"
+statement = "改嵌入式二进制后必须查段表，不能只看文件大小"
+waiver = "段表检查可用 llvm-otool 自动化，尚未写成脚本；写入 RULES.toml 待实现"
+
+[[rule]]
+id = "hard-28"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★28"
+statement = "「0 字节日志」先查日志开没开，再查代码"
+waiver = "0 字节日志先查日志开关，属于诊断顺序要求"
+
+[[rule]]
+id = "hard-32"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★32"
+statement = "跟进上游必须覆盖「全部分支」，且必须能报「新增了什么」"
+waiver = "全分支跟进由 track-upstream-branches.py + iron-6 覆盖"
+
+[[rule]]
+id = "hard-33"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★33"
+statement = "porting.toml 按官方规范维护，改动后必须跑 schema 门禁"
+check = "python3 scripts/porting-gate.py --quick --for-build ${K60_PORTING_ARGS:-}"
+
+[[rule]]
+id = "hard-34"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★34"
+statement = "协议/型号只能实测确认；同 SoC 兄弟移植优先于通用驱动"
+waiver = "协议/型号只能实测确认，由八步流程 ① 同型号证据覆盖"
+
+[[rule]]
+id = "hard-36"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★36"
+statement = "README / INDEX 必须与仓库现状同步，且有门禁兜底"
+check = "python3 scripts/check-docs.py"
+
+[[rule]]
+id = "hard-37"
+kind = "hard"
+source = "docs/engineering/HARD-RULES.md:★37"
+statement = "待办与文档里禁止硬编码上游 SHA"
+waiver = "禁止硬编码上游 SHA：可由脚本扫描 docs 里的 40 位十六进制串，但误报率高，待设计允许列表后实现"
+
+[[rule]]
+id = "hard-38"
+kind = "hard"
+source = "scripts/check-config-consistency.py"
+statement = "生成 .config 必须与所选 defconfig 一致（否则改了 defconfig 也不生效）"
+check = "python3 scripts/check-config-consistency.py"
+
+[[rule]]
+id = "iron-9"
+kind = "iron"
+source = "AGENTS.md:铁则 9"
+statement = "main 只放已登记的基线（state=booted 需上机证据，state=build-only 需写清为什么没上机）；上机由 Lead 独占调度，其他 agent 不得私自 boot；每个会进镜像的 main 提交都要在 MAIN-BASELINE.toml 登记"
+check = "python3 scripts/check-main-baseline.py"
+
+[[rule]]
+id = "iron-10"
+kind = "iron"
+source = "AGENTS.md:铁则 10"
+statement = "Environment details (LAN hosts, credentials) never enter the tree; documents show placeholders only."
+check = "python3 scripts/check-secrets.py"
+
+[[rule]]
+id = "iron-11"
+kind = "iron"
+source = "AGENTS.md:铁则 11"
+statement = "One checkout has one owner; destructive git never runs in a tree that holds somebody else's uncommitted work."
+check = "python3 scripts/check-tree-owner.py"
+
+[[rule]]
+id = "iron-12"
+kind = "iron"
+source = "AGENTS.md:铁则 12"
+statement = "给其他 agent 的消息一律先发 steer，只有目标不在运行、steer 被拒时才发同一内容的 followup；steer 成功就不要再补一条 followup"
+check = "python3 scripts/check-agent-messaging.py"
+note = "2026-11-20：四条线在按 Lead 已经作废的指令工作——替换指令走了 followup，排在各自当前轮次后面，等落地时那一轮已经做完。steer 在最近的可处理步骤边界介入，是唯一能真正改道的投递方式。"
+
+[[rule]]
+id = "hard-39"
+kind = "hard"
+source = "scripts/check-repo-paths.py"
+statement = "scripts/ 里禁止硬编码本仓库检出路径：仓库根必须来自 K60_REPO 或脚本自身位置，兄弟检出路径只能作为可覆盖的默认值"
+check = "python3 scripts/check-repo-paths.py"
+note = "2026-11-14: usb / audio / refmine 三条线各自踩过「脚本写死主检出、在 worktree 里跑就写错树」的坑并各打一份互不相同的补丁；六个脚本统一为 K60_REPO + 脚本位置回退，由 check-repo-paths.py 守住。"
+
+[[rule]]
+id = "hard-40"
+kind = "hard"
+source = "scripts/check-rule-registry.py"
+statement = "规则登记表的 id 必须唯一，且 id 必须与它声明的来源一致：P-186 不能挂在 hard-34 名下，hard-NN 必须有对应的 ★NN 小节"
+check = "python3 scripts/tests/test-rule-registry.py"
+note = "2026-11-14: 换行符规则被登记成 hard-34，而 hard-34 已被 HARD-RULES.md 的「协议/型号只能实测确认」占用；check-rules.py 用集合做覆盖检查，所以重复 id 既不报错也不可见，--only hard-34 会静默跑两条不同检查。"
+
+[[rule]]
+id = "P-147"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-147"
+statement = "A driver property the DT never declares silently disables its diagnostics."
+check = "python3 scripts/check-dt-asserts.py"
+
+[[rule]]
+id = "P-151"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-151"
+statement = "A file-level upstream pick overwrites local work on the same file."
+check = "python3 scripts/check-pick-shrink.py"
+
+[[rule]]
+id = "P-152"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-152"
+statement = "The Data volume UUID must be the volume the device publishes, not the seed's."
+check = "python3 scripts/check-data-identity.py"
+
+[[rule]]
+id = "P-153"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-153"
+statement = "The UFS Data size ceiling must cover the real window."
+check = "python3 scripts/check-data-identity.py"
+
+[[rule]]
+id = "P-154"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-154"
+statement = "A rebuilt firmware volume does not find the payload volume."
+waiver = """unlocated as of 2026-11-12: the rebuilt FD never reports a file system volume
+while the extracted cf448571 volume does, with identical Platforms/, pins and Mu patches.
+Becomes checkable once a firmware serial capture can be produced automatically."""
+
+[[rule]]
+id = "P-155"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-155"
+statement = "Adding lines to an early kern_exec.c patch breaks every later patch."
+check = "python3 scripts/check-patch-series.py && python3 scripts/tests/test-patch-series-baseline.py"
+
+[[rule]]
+id = "P-156"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-156"
+statement = "boot-arg 的值必须落在 BOOT-ARGS.md 声明的范围里"
+check = "python3 scripts/check-boot-args.py"
+
+[[rule]]
+id = "P-157"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-157"
+statement = "打开需要外部归档的 CONFIG_*，构建脚本必须真的 -force_load 那个归档"
+waiver = "P-157：需要一张 CONFIG→归档 的映射表才能自动判定；先由八步流程 ⑦ 的 artifact_check 人工核对"
+
+[[rule]]
+id = "P-159"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-159"
+statement = "boot image args have two sources; the kernel-embedded string is not what the firmware passes"
+waiver = "needs a recorded boot-argument configuration and its boot log; the boot-and-capture evidence directory is the natural source"
+
+[[rule]]
+id = "P-160"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-160"
+statement = "the bootable 2026-11-11 argument set differs by pong_metal=2 and an absent k60_touch_se"
+waiver = "needs a recorded boot-argument configuration and its boot log; the boot-and-capture evidence directory is the natural source"
+
+[[rule]]
+id = "P-161"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-161"
+statement = "shared_region and K60DYLD failures also appear on the bootable image"
+waiver = "needs a recorded boot-argument configuration and its boot log; the boot-and-capture evidence directory is the natural source"
+
+[[rule]]
+id = "P-162"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-162"
+statement = "A patch must be a diff git can parse: hunk counts, a trailing newline, no stray blank context line, and no net-delete arithmetic."
+check = "python3 scripts/check-patch-apply.py"
+
+[[rule]]
+id = "P-163"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-163"
+statement = "A single SPI line reading all ones or all zeros proves nothing; sample it with pull-up and pull-down, and only a level that does not follow the bias is a real driver."
+waiver = """Needs an automated two-boot comparison: the same image must be built with PULL_UP and with
+PULL_DOWN and both console logs must be read for the `K60BB frame` miso counts. Until a runner
+does that, the manual procedure and its evidence table live in docs/research/touch/GROUND-TRUTH.md."""
+
+[[rule]]
+id = "P-164"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-164"
+statement = "A banner printed at the start of a bring-up path must not name an outcome; the verdict is the last stage record or an explicit published/failed line."
+waiver = """Needs a textual rule over driver sources: any record() whose text contains 'no ', 'not ' or
+'failed' must not appear in the first statement of a run() function. Checkable once the log texts
+are listed in a table; today the rule is enforced by review."""
+
+[[rule]]
+id = "P-165"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-165"
+statement = "A kernel build must apply every patch the series lists; one hunk whose context no longer matches silently drops it and every later patch, and the compiler then fails somewhere unrelated."
+check = "python3 scripts/check-build-applied.py"
+
+[[rule]]
+id = "P-166"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-166"
+statement = "The build must read the repository patch series and only copy it to the build input; a build script that writes the series makes edits invisible and changes the patch set silently."
+check = "python3 scripts/check-build-applied.py"
+
+[[rule]]
+id = "P-167"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-167"
+statement = "A userland source change that cannot be compiled on this machine must not be committed: the shipped blob would keep diverging from the source. No iOS SDK, no userland edit."
+waiver = """Waiver: the check needs a manifest of buildable artifacts. land when
+userland/build.py records which artifact each source feeds and the SDK it needs."""
+
+[[rule]]
+id = "P-168"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-168"
+statement = "The physical battery archive needs IOPMPowerSource.h from Apple's Kernel.framework, which XNU source does not carry; without that SDK the archive cannot be produced and must not be claimed as built."
+waiver = """Waiver: checkable once the tree records whether Kernel.framework headers
+were provisioned, or once the driver moves into patches/xnu where every symbol has an
+in-tree definition."""
+
+[[rule]]
+id = "P-169"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-169"
+statement = "A structure producer must be proven against the real consumer parser in a test; a self-authored field table cannot catch a wrong constant or a 32/64-bit mismatch."
+waiver = """Waiver: checkable once every producer/consumer pair in drivers/ is listed
+with its round-trip test, so the gate can require one per pair."""
+
+[[rule]]
+id = "P-170"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-170"
+statement = "A new driver source is not in the kernel until the build script produces its archive, force-loads it, and leaves a string that proves it ran."
+waiver = """Waiver: checkable once drivers/ carries a manifest of {source -> archive -> force_load flag -> marker string}."""
+
+[[rule]]
+id = "P-171"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-171"
+statement = "A patch that edits a build-time file must anchor on a repository-stable source; a tree produced by a previous build cannot predict the next build's intermediate state."
+waiver = """Waiver: checkable once every series patch's anchors are declared as {patch, file, anchor-source}, so the gate can reject anchors taken from .cache/."""
+
+[[rule]]
+id = "P-172"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-172"
+statement = "上游 commits 不能整文件 pick 到本地 K60 fork 的构建脚本"
+waiver = "The pick is a review decision on a diff that only exists while a fetch is in flight; no offline gate can tell a whole-file pick from a hand merge without the upstream tree, and check-pick-shrink.py only bounds how far a tracked local file may shrink."
+
+[[rule]]
+id = "P-173"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-173"
+statement = "用错误的产物路径推翻一个正确的实现"
+waiver = "Whether the graded artefact is the one the build just wrote depends on the build log and the tree it names; check-blob-patches.py and check-build-applied.py cover the artefacts that have recorded hashes, and the rest is a human reading the log."
+
+[[rule]]
+id = "P-174"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-174"
+statement = "main 被当成工作区：实验性改动直接压在稳定基线上"
+waiver = "Enforced by iron-9 (check-main-baseline.py) and by review; this entry records the historical violations, which no gate can re-judge."
+
+[[rule]]
+id = "P-175"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-175"
+statement = "内核命令行在开机过程中会被换掉——找 pmd0 必须在 md0 创建之前读"
+waiver = "The ordering is observable only on a booted device (the command line mutates before md0 exists); check-boot-args.py already covers the argument set offline."
+
+[[rule]]
+id = "P-176"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-176"
+statement = "FD 编出来找不到 payload：{tree}/package 里的旧 UniXNUPkg 顶掉了 vendored 副本"
+waiver = "A stale package directory lives inside an untracked build tree, so the gate would have to inspect every build output; scripts/verify-boot-img-payload.py covers the produced image."
+
+[[rule]]
+id = "P-177"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-177"
+statement = "--kernelcache 不换内核，--kernel 才换"
+waiver = "A build-time command-line choice; verify-boot-img-payload.py already fails when the payload's kernel hash is not the one the build reports."
+
+[[rule]]
+id = "P-178"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-178"
+statement = "上机对照：一次只换一个产物，且每个产物都要有可验证的替换入口"
+waiver = "Controlled-variable flight discipline is a supervisor action (one boot lock, one image); the evidence layout is checked by the boot procedure gate, not by a code test."
+
+[[rule]]
+id = "P-179"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-179"
+statement = "initproc exited … ns=2 code=0xb 是 SIGSEGV，不是 AMFI 拒绝 exec"
+waiver = "Decoding a panic namespace and subcode needs the console of the flight that failed; no offline gate can attribute a subcode without the text."
+
+[[rule]]
+id = "P-180"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-180"
+statement = "An embedded binary blob inside a patch is code: a changed blob needs a fresh on-device boot and an updated blob_sha256 baseline before it may land on main."
+check = "python3 scripts/check-blob-patches.py"
+
+[[rule]]
+id = "P-181"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-181"
+statement = "构建失败时旧 kernel.macho 还在，grep 一行日志会把它当成新产物"
+waiver = "check-build-applied.py compares the kernel's marker mtime against the build's own stamp, so the stale-artefact half is covered; the other half is reading the right log line, which is review."
+
+[[rule]]
+id = "P-182"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-182"
+statement = "0401 的新内嵌 init 毒化 Data：换 blob 就是换代码，只能靠上机"
+check = "python3 scripts/check-blob-patches.py"
+note = "The only proof a new embedded blob works is a boot; the gate that can say so offline is the one that refuses a changed blob without a new baseline."
+
+[[rule]]
+id = "P-183"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-183"
+statement = "tag 门禁把「远端不可达」当成「未推送」，被删的 release tag 退回 draft"
+check = "python3 scripts/tests/test-snapshot-tag-release.py"
+note = "The tag gate already reads three states plus the workflow-downloaded release tags; the phantom line here was the reader, not the rule."
+
+[[rule]]
+id = "P-184"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-184"
+statement = "在共享检出里 `git checkout --` 销毁另一个 agent 的未提交改动"
+check = "python3 scripts/check-tree-owner.py --self-test"
+note = "Ownership is checked before the write, and every refused or risky verb snapshots the tree first."
+
+[[rule]]
+id = "P-185"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-185"
+statement = "A fresh worktree has the code but not the toolchain shims or the fakeroot; check the environment before blaming the code."
+check = "python3 scripts/check-build-env.py"
+
+[[rule]]
+id = "P-186"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-186"
+statement = "A file committed as LF must not be re-committed as CRLF; the diff must show the real change, not every line."
+check = "python3 scripts/check-line-endings.py"
+note = "2026-11-14: an edit from Windows turned a 37-line change in AGENTS.md into 366 insertions and 366 deletions."
+
+[[rule]]
+id = "P-190"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-190"
+statement = "force_load 归档必须验证符号真的进了内核；门禁表里的键必须来自真实 .config 行"
+check = "python3 scripts/check-kernel-archives.py"
+
+[[rule]]
+id = "P-191"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-191"
+statement = "查表函数在输入超出表的表达能力时必须返回失败，不能沿用成功码。"
+check = 'd=$(mktemp -d) && cc -std=c11 -O1 -Wall -Wextra -I drivers/PongPower -o "$d/railtest" scripts/tests/test-k60-pmic-rail.c drivers/PongPower/K60PmicRail.c && "$d/railtest"; rc=$?; rm -rf "$d"; exit $rc'
+
+[[rule]]
+id = "P-192"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-192"
+statement = "门禁要能按线收窄作用域，否则会逼人绕过构建器。"
+check = "python3 scripts/tests/test-eight-step-scope.py"
+
+[[rule]]
+id = "P-193"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-193"
+statement = "门禁不许写死检出路径；参考源按前缀元组解析，失败信息必须说明试过几个前缀"
+check = "python3 scripts/tests/test-research-gate-prefixes.py"
+
+[[rule]]
+id = "P-194"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-194"
+statement = "补丁集指纹必须来自构建实际应用的 series，并与 build-manifest.json 的条数一致"
+check = "python3 scripts/tests/test-series-source.py"
+
+[[rule]]
+id = "P-195"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-195"
+statement = "vnode_open with O_CREAT creates a regular file; a directory needs the mkdir syscall."
+check = "python3 scripts/check-blob-patches.py"
+
+[[rule]]
+id = "P-196"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-196"
+statement = "A generated container's length constant must include the alignment padding between its bodies."
+check = "python3 scripts/tests/test-check-metal-blob.py"
+
+[[rule]]
+id = "P-197"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-197"
+statement = "A firmware capability must be proven in the firmware repo before a comment can claim it."
+check = "python3 scripts/check-docs.py"
+
+[[rule]]
+id = "P-198"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-198"
+statement = "A later patch can replace an earlier patch's installer call and turn its embedded blob into linker garbage."
+waiver = """blob 是否真的进了内核只能从构建产物判定（grep 镜像里的特征串），门禁在干净检出上跑、没有镜像；
+   要机器判定需要写一个跨 series 的调用图模型：收集每个 k60_*_blob 补丁定义的安装函数，若后续补丁删掉了它的
+   调用点（0616 对 0401 就是这种形态）就把该 blob 标为死代码。这条模型本身可以写，但判据还要人判「该 blob 是否
+   仍被期望生效」，故先记 waiver；当前由 porting-gate 的 B 段与镜像 strings 人工核对兜底。"""
+
+[[rule]]
+id = "P-199"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-199"
+statement = "A gate that defaults its actor to the root agent must be told who is acting."
+waiver = """判据是「子代理是否 export 了 K60_AGENT_ID」，属于调用者的环境而不是仓库状态；
+   可检查的形式是让 build-strict.sh / check-rules.py 在未设置时拒绝以子代理身份运行，但那会挡住 lead 本人的日常使用。
+   当前由错误信息（check-tree-owner.py 在成功行里回显 ACTOR）与 PITFALLS 记录兜底。"""
+
+[[rule]]
+id = "P-200"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-200"
+statement = "boot.json kernel_sha256 hashes the firmware slot; the XNU kernel identity lives in build-manifest payload_kernel."
+check = "python3 scripts/check-docs.py"
+
+[[rule]]
+id = "P-201"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-201"
+statement = "An image built outside build-strict.sh has no series fingerprint, so it cannot prove a variable was isolated."
+check = "python3 scripts/check-docs.py"
+
+[[rule]]
+id = "P-202"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-202"
+statement = "A build must fail when the file it reads features from is missing, and a gate must not grade a stale artifact."
+check = 'bash -n scripts/build-strict.sh && grep -q "no \$M/.config" scripts/build-strict.sh'
+
+[[rule]]
+id = "P-203"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-203"
+statement = "禁止在 linked worktree 里跑 git worktree prune / gc / repack：它们会改共享仓的管理元数据，一次影响全部工作树且不可逆"
+check = "grep -q 'worktree prune' scripts/git-guard"
+
+[[rule]]
+id = "P-204"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-204"
+statement = "判据不能建立在「某个串出现 N 次」上：计数只回答有多少，不回答是什么。进程起没起看 xpcproxy/K60RV 生命周期行；崩溃看 crashed:/KX! 与具体进程名；格式串从源码抄并加词边界；判定行要自带判定所依据的字段值。"
+check = 'python3 scripts/check-docs.py'
+note = "2026-11-15 一天内三次同形错误：chronod 只出现 2 次被误判为没启动（实际 003207:1230 有 xpcproxy 拉起）；Too many corpses 被当 backboardd 判据（纯 thermal 日志自己就有 6 条）；svc= 与真实格式串 service %u 不符导致五个判据号全假阴性。"
+
+[[rule]]
+id = "P-205"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-205"
+statement = "文档里的日期、编号、门禁点名必须与代码可对账：README 最后更新不早于 STATUS；★N/P-M 范围声明等于真实最大标题号；README 门禁表与 build-strict.sh 内嵌门禁同名同集"
+check = "python3 scripts/check-readme.py && python3 scripts/tests/test-render-eight-step-table.py"
+note = "2026-11-16 重新审视补充：生成表必须显式显示 parked，⑦ done=false 不得靠三条字符串刷绿，ready 需前七步齐全；双语 apply/check 与六例回归绑定本门禁。2026-11-15 用户指出合并到 main 时 README 不更新。查实三类漂移并存且 check-docs 一个都抓不到：README 最后更新 11-12 vs STATUS 11-14；铁则范围写 ★1-★35 / P-01-P-130，实际 ★37 / P-204（★36 自己的判词引过的历史现场第二次犯）；门禁表写「四个检查」且点名的 research-gate/porting-gate 根本不在 build-strict.sh 里。"
+
+[[rule]]
+id = "P-206"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-206"
+statement = "门禁脚本不得写死 board 目录名：board 目录随 defconfig 命名（mondrian vs mondrian_wifi），必须从 out 树现场推导，否则门禁验旧树、构建缺文件照样假绿"
+check = "python3 scripts/check-build-env.py"
+note = "2026-11-15 wifi 线首次在新 mondrian_wifi 树构建死在 Availability.h file not found（fakeroot 缺三个 Availability 头，prepare-xnu.py source 模式不进 ios16 链路），而 P-185 门禁因 M 硬编码 .../mondrian 一直验旧树假绿。修法：check-build-env.py find_board_dir() 按 mtime 推导，FAKEROOT_FILES 2->5。"
+
+[[rule]]
+id = "P-207"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-207"
+statement = "门禁不得对被它自己阻塞的陈旧产物下结论：out 树被 defconfig 重新生成但 kernel 未重建时，kernel/.config 这一对不可比，必须打印 skip 并返回 0，等构建刷新后再判"
+check = "python3 scripts/tests/test-check-kernel-archives.py"
+note = "2026-11-15 baseline-20261115a 重建被 P-190 拒（PHYSICAL_BATTERY=y 但旧 kernel 无符号），而刷新内核正是被挡的那次构建；同族第三次（P-194 series/manifest、P-165 build stamp）。修法：check-kernel-archives.py 在 kernel.mtime < .config.mtime 时 skip。"
+
+[[rule]]
+id = "P-208"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-208"
+statement = "-D 的作用域必须覆盖所有用它的 TU：只挂在一个 object 的 CFLAGS_ADD 上的开关，在别的 TU 里同名 #if 会静默编译成空，而 force_load 让链接永远不报错"
+check = "python3 scripts/tests/test-check-kernel-archives.py"
+note = "2026-11-15 adsp-20261115d 真机干净进桌面但 K60Handoff 命中 0 次：-DXNU_K60_PHYSICAL_BATTERY=1 只挂 KernelConfigTables.cpo_CFLAGS_ADD，iokit/bsddev/IOKitBSDInit.cpp 的 0602/0619 守卫块整体编译为空，电池入口与 ADSP 发布器自合入起是死代码。修法：build-xnu-4k-baseline.sh 把该 define 加进全局 EXTRA_CFLAGS；check-kernel-archives.py 新增 P-208 引用检查。"
+
+[[rule]]
+id = "P-209"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-209"
+statement = "defconfig 里的 Data 卷 UUID 不得指名 32 MiB 种子：真机卷是 1BCD69FF…，指名种子会让内核在根挂载阶段等 5 s 超时后自 panic，而 USB 控制台此时还没起来，整张图表现为零字节日志（2026-11-15 只有 c0 命中，同批其余四张 silent 仍未解释——不许把沉默当同一原因）"
+check = "python3 scripts/tests/test-check-defconfig-uuid.py"
+note = "2026-11-15 wifi 图 wifi-20261116c0 为 0 字节 + autoreset 回 fastboot，围绕空日志长出四套假说（尺寸/__const 11.77 MB/固件驻留/pool 窗口），真因是 mondrian_wifi_defconfig 指名种子 UUID 6DCCF70A…；mondrian_defconfig 与它只差四行。修法：check-defconfig-uuid.py 要求种子 UUID 带 '# SEED-UUID: intentional' 标记。"
+
+[[rule]]
+id = "P-210"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-210"
+statement = "门禁里的单文件常量（`CONFIG = …/configs/mondrian_defconfig`）就是覆盖缺口：凡是按 board 分开的配置/产物，门禁必须遍历所有同类文件并逐文件点名，否则「通过」只等于「没量那一份」"
+check = "python3 scripts/tests/test-check-data-identity.py"
+note = "2026-11-15 scripts/check-data-identity.py:31 只对 mondrian_defconfig 对账，带 CONFIG_XNU_OWNER_DATA_MOUNT=y 的 mondrian_wifi_defconfig 从未被评分，种子 UUID 因此进了 c0；改为遍历所有挂载 Data 的 defconfig 并逐文件点名。同轮 c1（只改该 UUID）上机仍 0 字节，证明种子 UUID 只是 silent 的一个维度。"
+
+[[rule]]
+id = "P-211"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-211"
+statement = "记账/日志工具里的每个字段都必须描述被记录的那个产物（读镜像旁边的 build-manifest.json），不能描述登记那一刻手边的仓库状态；回退到猜测时必须把来源写进记录，否则账本无法区分「正解」与「回退」"
+check = "python3 scripts/tests/test-record-boot.py"
+note = "2026-11-15 scripts/record-boot.py 把 bt 线 229 条 series 构建的 h12 镜像登记成 main 的 226 条 series，账本与 porting-gate 都不报错。已达同族四条：P-194 量错文件、P-200 量错槽位、P-201 量错有无、P-211 量错版本。"
+
+[[rule]]
+id = "P-212"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-212"
+statement = "判据必须回答「被观测的系统进入了那个状态」，不能回答「日志里出现了那行字」；把配置打印成证据比没有日志更像证据。三态（PASS/FAIL/INVALID），0 与「没量到」必须分开，单次采样不得下结论"
+check = "python3 scripts/tests/test-judge-battery.py"
+note = "2026-11-15 charger 线 judge-battery.py 抓出三处同形：subscription-ack=0 0 被判 PASS、temp=0.00C 落在判据区间内、单行 sample 直接下结论。与 P-204（把计数当结论）互为两个方向。"
+
+[[rule]]
+id = "P-213"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-213"
+statement = "门禁必须建模工具的真实行为（shell 会展开变量，就展开变量），不能只读字面量；新门禁的第一件事是拿一个已知合法的样本跑一遍，并且「不知道」要独立成 skip 档，不能折叠进 PASS/FAIL"
+check = "python3 scripts/tests/test-check-define-scope.py"
+note = "2026-11-15 scripts/check-define-scope.py 第一版只解析字面量 _CFLAGS_ADD，把累加进 PERSONALITY_CFLAGS 的 XNU_NATIVE_RAM_BLOCK 误判为只到达 kern_exec.o；改为解析 shell 变量后 81 条守卫全可达。"
+
+[[rule]]
+id = "P-214"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-214"
+statement = "同名字段跨命名空间比较必然失败：series 指纹必须由唯一实现产生并自带 namespace 字段，读者拒绝比较不同 namespace 的值；门禁红了先问「这个量是谁算的」"
+check = "python3 scripts/tests/test-series-fingerprint.py"
+note = "2026-11-16 build-strict.sh 量 series 文件字节（64 hex），porting-gate/record-boot 量 names+sizes（16 hex），两者永远不等，main 上每次合并都被 iron-4/hard-33 挡。"
+
+[[rule]]
+id = "P-215"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-215"
+statement = "惰性分配的锁必须自己保证可分配：返回 bool 的 lock() 在未就绪时返回 false 等于拒绝服务；弱引用只防符号缺失不防调用失败；共享资源的启动顺序必须在设计时确定；判断执行顺序只能靠调用链，不能靠环形缓冲区的日志行号"
+check = "python3 scripts/tests/test-pong-smmu-lease.py"
+note = "2026-11-16 wifi 家族七张 0 字节镜像的真因：UFS 的 hostBringUp 调 pong_smmu_lease_lock()，锁只在 pong_rpmh_init() 里分配，而后者晚于 UFS。patches/wifi/0012 惰性自建后 wifi-20261116c3 进 SpringBoard 132。"
+
+[[rule]]
+id = "P-216"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-216"
+statement = "不可复现的产物不能当身份：哈希只在「两次相同输入的实测」之后才算确定性证据；不稳定哈希只能记成「这一次构建的标识」，不能进可比较字段；压缩容器里的小差异会放大，看到哈希不同要先看差异集中在哪类字节"
+check = "python3 scripts/tests/test-check-firmware-volume.py"
+note = "2026-11-16 同一 pin 三次重建固件卷得三个哈希（4bbe7601/ce12d145/77ad2474/9f20de15388a），根因是 LLD 的 CodeView build-id 不受 SOURCE_DATE_EPOCH 影响；同一 payload 换卷后上机 SpringBoard 129，P-154 关闭。"
+
+[[rule]]
+id = "P-217"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-217"
+statement = "子模块指针不是构建输入：构建读的是工作树内容，所以「本机能构建」证明不了「仓库能构建」；「上游已修好」必须逐文件对比，不能靠祖先关系推；配置里写「已包含」必须配一个可执行判据"
+check = "python3 scripts/tests/test-check-basecore-pin.py"
+note = "2026-11-16 board.toml 注释称 Mu_Basecore 6f805f2 已含六个 K60 修复、本机的 3d2a9fa 是它的祖先。实测 merge-base 为空、3d2a9fa 不在任何远程分支、11 个文件里 10 个在 pin 上是原始状态。改为工作树切 pin + [firmware].patches 施加五个补丁，并加 check-basecore-pin.py 门禁。"
+
+[[rule]]
+id = "P-218"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-218"
+statement = "二分实验的矩阵是「全集里哪些还没飞」，不是「我飞过哪些」；已构建未飞行的镜像可能就是决定性的那一格，而「飞过」的唯一诚实记录是每次飞行都写的 boot.json（账本只收进桌面的那些，静默镜像一条都不留）。"
+check = "python3 scripts/tests/test-check-bisect-coverage.py"
+note = "蓝牙 0005 四 hunk 二分：h123 在 23:18 构建完成、四小时无人飞，飞了才发现它才是唯一能定案的格子（{h1,h2,h3} 齐备才 silent，h4 无关）。门禁第一版读账本、第二版按哈希 join、第三版用 plain utf-8 读带 BOM 的 boot.json —— 三次都把「已飞」判成「未飞」，同一形状犯了三次。"
+
+[[rule]]
+id = "P-219"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-219"
+statement = "`ml_io_map` 的 IO 子图是全内核共享的一个固定预算，加窗口必须算总和而不是只看本次；预算耗尽时 `kmem_alloc(io_submap, ..., KMA_NOFAIL)` 在控制台起来之前 panic，现象是 0 字节日志而不是崩溃，必须靠 panic 行里的 size 反查是哪个窗口。"
+check = "python3 scripts/tests/test-check-io-map-budget.py"
+note = "蓝牙 d4（pong_bt_late=1 让控制台先起来）实测 `kmem_alloc(..., 1048576, 0x100021): failed with 3`，1048576 就是 K60_TLMM_SIZE；全树 37 个调用点合计 7.23 MiB / 8 MiB。修法把 IO_MAP_SIZE 提到 32 MiB，并加 check-io-map-budget.py 在已应用树上量总和。"
+
+[[rule]]
+id = "P-220"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-220"
+statement = "门禁的 fallback 如果只是「取最新的那一份」，就会拿别的分支/别的板的产物来判本树，把「本机没有能代表当前分支的构建」翻译成「你的补丁序列坏了」。fallback 必须能判断结果是否适用于当前对象：补丁名集合不同就不是本对象的证据，应 skip 而不是判红。"
+check = "python3 scripts/tests/test-check-build-applied.py"
+note = "2026-11-16 main 上 check-rules 报「构建应用了 232 个补丁，但 series 列了 227 个」，232 是 bt 线 feat/bt-research 的序列，那条 xnu-inputs.json 属于 bt 的输出树。修法：stamp_path 第二轮只在补丁名集合相同的存根里挑，一份都没有就 skip。"
+
+[[rule]]
+id = "P-221"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-221"
+statement = "扫描器/水位必须存不可变的对象 id 而不是会移动的 ref 名，比对文件必须用 blob id 而不是逐文件取内容；逐文件 `git show` 的扫描在 5,000 文件规模上必然超时，且脏水位会让它每次都重跑全量。"
+check = "python3 scripts/tests/test-pick-upstream-scan.py"
+note = "2026-11-16 pick-upstream.py --plan 连续三次超时（600/900/300 s 全 rc=124、输出恒 0 行）；根因是 discover_branches 把裸 origin 当分支、其 rev-parse 输出字面量 origin/origin 写进 seen 永不命中，叠加逐文件 git show（3 分支 × 5,080 文件 ≈ 15,000 次进程）。改用 blob id 对表 + 过滤裸 origin + 丢弃脏水位后 7.4 s。"
+
+[[rule]]
+id = "P-222"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-222"
+statement = "跨 worktree 的全局账本记的是「这台机器最后一次成功的序列」，答不了「这一套补丁成功过吗」；判据必须先查按对象记录的基线账本（MAIN-BASELINE.toml 的 booted 条目），再退回全局 ledger。只被写入、从不被读取的证据字段在门禁眼里不存在。"
+check = "python3 scripts/tests/test-porting-gate-book.py"
+note = "2026-11-16 上游跟进构建成功后 porting-gate 仍阻断 [S]：上次成功 4305c6cc2821bcb7(08:59, bt 线 234 条) != 现在 59d8037521a5b07b(main 227 条，07:36 已由 baseline-20261116a 上机)。修法加 booted_series() 读 MAIN-BASELINE.toml 的 state=booted 条目；build-only 永远不能背书。双向验证：真序列 PASS、伪造序列仍 FAIL。"
+
+
+[[rule]]
+id = "P-223"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-223"
+statement = "fail-closed 必须覆盖真实发布链且先于 PAS/SMEM 副作用；未知供电不得置 ResourcesHeld。resources 拒绝后 map_smem/SMEM allocation/INIT_IMAGE/MEM_SETUP/copy/AUTH/publish 均须为零；TCS 请求不等于轨有效。"
+check = 'd=$(mktemp -d) && cc -std=c11 -O1 -Wall -Wextra -I drivers/PongPower -o "$d/rail" scripts/tests/test-k60-pmic-rail.c drivers/PongPower/K60PmicRail.c && "$d/rail" && cc -std=c11 -O1 -Wall -Wextra -I drivers/PongPower -o "$d/board" scripts/tests/test-k60-adsp-board.c drivers/PongPower/K60AdspBoard.c drivers/PongPower/K60Smem.c drivers/PongPower/K60AdspStartup.c && "$d/board" && cc -std=c11 -O1 -Wall -Wextra -Werror -I drivers/PongPower -o "$d/claim" scripts/tests/test-k60-owner-claim.c drivers/PongPower/K60AdspOwner.c drivers/PongPower/K60AdspOwnerStages.c drivers/PongPower/K60AdspMdt.c drivers/PongPower/K60Smem.c drivers/PongPower/K60AdspImageReader.c drivers/PongPower/K60Fat.c drivers/PongPower/K60HandoffBuild.c drivers/PongPower/K60HandoffPublish.c drivers/PongPower/K60BatteryConfig.c drivers/PongPower/K60AdspBoard.c drivers/PongPower/K60AdspStartup.c -Wl,--wrap=k60_smem_alloc && "$d/claim"; rc=$?; rm -rf "$d"; exit $rc'
+note = "2026-11-16 15:03 Lead 选择 (iii)：resources 在 lease/排他/stopped 检查后仍返回 K60BoardUnsupported(-63)，不置 resources=1。B 先记账后查表于13:50撤回（读者早于写者）；C 声明成功于15:03撤回（legacy bring_up 的门不覆盖生产 owner stages）。board 仍8场景，第8场景验证回调拒绝；owner-claim 另连真实 board 与 production install/acquire，以 wrap 直接计数 allocation 并验证下游零副作用与 SMEM 不变，不再证明声明成功。rail49仅旧 helper 证据，采样范围/状态语义/单次入口仍待审计；不得出功能图。"
+
+
+[[rule]]
+id = "P-224"
+kind = "pitfall"
+title = "构建的冻结输入把 python 自己写的字节码算进去了"
+check = "python3 scripts/tests/test-build-strict-freeze.py"
+note = "freeze() 必须排除 __pycache__/*.pyc；否则构建自己重写 .pyc 会被判成「输入变了」而判废（wifi-20261116c7 现场）"
+
+[[rule]]
+id = "P-225"
+kind = "pitfall"
+title = "板目录靠 mtime 猜，猜错就静默丢掉 Metal 插件与电池归档"
+check = "python3 scripts/tests/test-build-strict-board-dir.py && python3 scripts/tests/test-config-consistency-board-dir.py"
+note = "board_dir() 必须按「.config 有没有写 CONFIG_XNU_GPU_ADDON / CONFIG_XNU_K60_PHYSICAL_BATTERY」排序，不能只按 mtime；两个候选都没有这两个键时要警告 P-202。check-config-consistency.py 的 resolve_generated() 是同一判据的第二处，不许退回 found[0]"
+
+[[rule]]
+id = "P-226"
+kind = "pitfall"
+title = "整份取一侧的冲突解决会连另一侧的非重叠新增一起吃掉"
+check = "python3 scripts/tests/test-build-strict-blocks.py"
+note = "解 build-strict.sh 冲突时整份取 main，丢掉 board_dir()/__pycache__ prune/wifi archive 块/内核断言四块；git 报过冲突、三方合并结果本来是对的，丢在「取整份」这一步。新增 check-build-strict-blocks.py 断言这四块必须存在，九个用例含六个反向验证"
+
+[[rule]]
+id = "P-227"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-227"
+statement = "一串前置检查里，第一个必失败的那个会让后面全部变成从未执行过的代码；判断一段代码有没有跑过不能看它存在，要看它自己的失败信息有没有在日志里出现过；修好前一个检查之后必须重跑到下一个断点，直到一次跑通，而不是只修刚撞到的那个。"
+check = "python3 scripts/tests/test-check-firmware-inputs.py"
+note = "2026-11-16 build_uefi.py 的 DTB 检查自 f92c387 起每次都失败，于是紧邻其后的 --ramdisk Resources/ramdisk（同样自 f92c387 起、而该文件从未存在）一年半没执行过；补上 mondrian.dtb 后第一次越过，立刻死在 mkbootimg.py 的 can't open。修法 ccd0644（补 DTB + 检查改成缺或 ≤1 KiB 并说明理由）与 5b67dba（ramdisk 改为存在才传）。门禁 check-firmware-inputs.py 静态解析同级 uefi-mondrian/build_uefi.py 的每个 Resources/ 字面量，要求存在或被同变量的 is_file/exists/is_dir 守卫；反向验证 5b67dba^ 报 :347、ccd0644^ 报 :331。"
+
+[[rule]]
+id = "P-228"
+kind = "pitfall"
+title = "兼容层无条件重放 IRQ，handler 被调用过不等于硬件中断到达"
+check = "python3 scripts/check-docs.py"
+note = "lx_irq_raise_all() 软件重放使 MHI handler 入口不能证明 MSI 到达；msiArrivals 必须在实际失败路径采集，初始化成功后才执行的 MSI delivered 日志在失败时缺失不能证明 MSI 未到。共享 rp 初值也由主机写入；先核产生者、执行路径与可见性，再解释观测。此处 check-docs 只检查文档结构，不证明硬件或语义覆盖。"
+
+[[rule]]
+id = "P-229"
+kind = "pitfall"
+title = "门禁的测试断言了当前分支身份，导致任何改补丁的分支都构建不了"
+check = "python3 scripts/tests/test-porting-gate-book.py"
+note = "被构建流程调用的测试不能在断言里依赖「当前检出就是 main」；状态相关的一条必须允许 skipTest 并说明这是正确的拒绝，其余用合成 fixture。P-165（registry 继承 K60_BUILD_IN_PROGRESS）是同一问题域的另一端"
+
+[[rule]]
+id = "P-230"
+kind = "pitfall"
+title = "判据缺输入时不许替换成默认镜像"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-device-input-must-be-named.py"
+note = "2026-11-16 在干净 main 上不设 K60_DEVICE_INPUT 跑 check-rules.py 报五条红，加上变量后全绿——红的是「没给输入」而不是仓库状态；三处静默回落（sync-device-input.py、porting-gate.py、check-build-applied.py）必须改成缺输入即拒绝。合并 consolidate 时这个 check 行被 union 的块切分吃掉，门禁立刻报「P-230 既没有 check 也没有 waiver」。"
+[[rule]]
+id = "P-231"
+kind = "pitfall"
+title = "Metal 进度判据必须从格式串读，c 才是提交次数"
+check = "python3 scripts/tests/test-metal-trace-semantics.py"
+note = "2026-11-18 两次同镜像读错 S 行字段导致两个错误结论；格式串在 NativeBridgeMetalFrontend.mm:1604；c0/0 表示从未 commit，first frame presented 属软件合成兜底。"
+
+[[rule]]
+id = "P-232"
+kind = "pitfall"
+title = "补丁在树里不等于在二进制里：metal2vulkan 的 10 个补丁从未被应用"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-check-metal2vulkan-patches.py"
+note = "每个补丁必须被构建脚本按名引用，或在 patches/metal2vulkan/DATA-A-LIVE.md 的未启用小节里显式声明"
+
+[[rule]]
+id = "P-233"
+kind = "pitfall"
+title = "判据与采样节奏必须一起设计：每 60 帧一条在 22 帧的飞行里永远看不到"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-check-probe-cadence.py"
+note = "2026-11-18 gpu-import-scope 飞行完整但 0 条样本；改为 copies<=8 每帧一条、之后每 10 帧一条；「某类行一条都没有」先用 strings 核对产物，再判是不是采样没触发。"
+
+[[rule]]
+id = "P-234"
+kind = "pitfall"
+title = "量出来的时间除以 1000 却仍标 us：外层比内层小一千倍的日志会给出反向归因"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-present-stage-split.py"
+note = "2026-11-18 gpu-import-scope2：wait/copy/done 打印时 /1000 但仍标 us，实为毫秒；先看到 sum>copy 的结构性矛盾再换算，才没有把 23 ms 的 copy 读成 23 µs。"
+
+[[rule]]
+id = "P-235"
+kind = "pitfall"
+title = "删掉一次分配不等于删掉那段开销：逐行搬运比线性纹理慢 14.6 ms，而 submit 差 5 µs"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-present-stage-split.py"
+note = "2026-11-18 gpu-stride：把纹理换成 3,200 条 copyFromBuffer，encode 389 -> 15040 us、copy 23.0 -> 37.6 ms；同一对照里 submit 11478 -> 11483 us，证明被优化的不是成本。保留纹理，行循环只做对齐兜底，并把形状名称打进日志。"
+
+[[rule]]
+id = "P-236"
+kind = "pitfall"
+title = "判据失败与没有数据是两件事：零帧的一飞必须先判无效，不能算 F 规则命中"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-judge-gpu-flight.py"
+note = "2026-11-18 gpu-texture-20261118 首飞完整无 panic 但零帧零提交，判决脚本把它判成 S2-S8 全失败并命中 F2；同镜像 9 分钟后重飞 359 帧 PASS。有效性层（frames>0 / client_commits>0 / scanout_lines>0）必须先判，--require-valid 无效时退出 3。"
+
+[[rule]]
+id = "P-237"
+kind = "pitfall"
+title = "计数器要先问窗口：单次调用的计数差被当成累计值，算出「每次提交 52 KB」"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-judge-gpu-flight.py"
+note = "2026-11-18 gpu-publish-probe：calls/cachebytes 是单次 publishMapped 调用前后的全局计数差（中位 610 次 / 135.3 MiB），不是开机累计；84 个样本里 calls 24 对、cachebytes 24 对相邻样本变小（合计 25/83 对）即证。cachebytes/n 与 us/objects 都是跨窗口除法，必须禁止。"
+
+[[rule]]
+id = "P-238"
+kind = "pitfall"
+title = "先到先得的规则必须先有单写者：Local 互斥体不是机器级，竞争者在锁外就重启了设备"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-boot-lock.py"
+note = "2026-11-18 用户把上机规则改为先到先得；原 capture 互斥体是 Local\\ 每会话作用域、supervisor 无锁、flash.sh 在探测前就 adb reboot bootloader。改为 FileShare.None 机器级 claim + K60_AGENT_ID 署名 + rc=6/7，check-boot-procedure.py 增加 B2。"
+
+[[rule]]
+id = "P-239"
+kind = "pitfall"
+title = "登记表 union 按块切分会吃掉块外尾行：union 后必须重新断言 schema"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-rule-registry-schema.py"
+note = "2026-11-19 合并 consolidate 时 P-230 的 check 行落在最后一个 [[rule]] 块之外被丢弃，registry 报覆盖缺口、构建被拒；MAIN-BASELINE 的第一次 union 还造出无 sha 空 entry。正确形状是读两边 TOML 按 id 合并再整文件重写，并断言 check/waiver、id 唯一、家族内编号递增、check 指向的文件存在。"
+
+
+[[rule]]
+id = "P-240"
+kind = "pitfall"
+title = "一个没人赋值的开关让三处跳过判据全是死代码：判据存在 ≠ 判据生效"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-gpu-coherence-probe.py"
+note = "2026-11-19: native_adreno_io_coherent 被声明两次、读三处、全仓无赋值，于是 publishMapped/acquireImported/UserClient 的相干跳过全部是死代码，每次提交照旧清 93.2 MiB 导入帧（6.6-10.1 ms）。移植 zizhan 的 coherenceProbe 并在 native_adreno_publish 之前赋值后，真机首次即 d64/64 a1 r1024/0 w1024/1024 s0 k6 通过。门禁要问生产者，不是声明次数。"
+
+[[rule]]
+id = "P-241"
+kind = "pitfall"
+title = "写好的计时表没有调用点，采样又只到 60 s：客户端那 48 ms 因此从未被看见"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-metal-telemetry-stream.py"
+note = "2026-11-19: native_bridge_metal_telemetry()（行 T/G/J/V/K，含每 commit 的 ctc）全仓无调用点的同时，插件只在 5/20/60 s 采状态，200 s 的飞行在 60 s 后静默，于是 present() 之外的 ~48 ms 客户端绘制既没被量也没被报。修法是给表一个调用者（按行 report），并把节奏延到 5/20/60/120/180 s。教训：接口的存在不构成通路（同族 P-240），采样窗口必须覆盖判据声称的时间段。"
+
+[[rule]]
+id = "P-242"
+kind = "pitfall"
+title = "按调用形式扫描的门禁会漏掉整类参数：只认 PE_parse_boot_argn 就看不见 sysctlbyname 的键"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-gpu-blit-probe.py"
+note = "2026-11-19 加 pong_gpu_blit_probe 时发现 check-boot-args.py 的源码参数计数 24 没变；补 sysctl 字面量模式后变 25 并立刻报缺文档。"
+
+[[rule]]
+id = "P-243"
+kind = "pitfall"
+title = "Vulkan 没有带行距的 buffer→buffer 拷贝，我们的 bridge 也没有那个 selector"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-present-stage-split.py"
+note = "照抄 Metal 的 copyFromBuffer 带行距重载会抛 unrecognized selector 打死 backboardd；能消除行距差的只有自持扫描缓冲（DBUF）或不拷贝。"
+
+[[rule]]
+id = "P-244"
+kind = "pitfall"
+title = "GPU 长跑会先挂死再变慢：DeviceLost 之后 70 % 的日志是空转，不是帧率"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-judge-gpu-submit.py"
+note = "受管对象 331→951、字节 276→557 MB 后 CP/SMMU 故障；任何长跑帧率判据必须先证明被测设备还活着"
+
+[[rule]]
+id = "P-245"
+kind = "pitfall"
+title = "文本断言不是编译器：未闭合注释让 22 条单测全过而 20 个编译错误还在"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-present-stage-split.py"
+note = "撤销 pitched-copy 分支时留下未闭合 `/*`，Mac 侧报 `function definition is not allowed here`；插件侧头文件改动必须有一次真实语法检查，文本断言只证明字符串在文件里。"
+
+[[rule]]
+id = "P-246"
+kind = "pitfall"
+title = "有门禁不等于有人回收：25 个旧输出目录把虚拟盘涨到 181.8 GB"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-disk-guards.py"
+note = "scripts/k60-janitor.py 才是删除者；hard-41 只量余量。测试证明它保留最新 N 个、跳过符号链接、保护镜子与被链接的树。"
+
+[[rule]]
+id = "P-247"
+kind = "pitfall"
+title = "判据要自带样本源：屏幕静止时「稳态中位」永远采不到样，别把它读成失败"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-gpu-perf-vote.py"
+note = "gperf 触发 24 次有界基准（PongMetalScanout.h），judge 优先用 bench 行取中位"
+
+[[rule]]
+id = "P-248"
+kind = "pitfall"
+title = "vn_rdwr 的 resid 是剩余空间，不是已传输字节"
+source = "docs/engineering/PITFALLS.md:P-248"
+statement = "vn_rdwr 的 resid 是 uio 剩余空间（读侧=缓冲剩余、写侧=未写出字节），不是已传输字节数；用读侧 resid 判成功会把任何小于缓冲的文件判死。"
+check = "python3 scripts/tests/test-judge-wallpaper-log.py"
+note = "0618 壁纸种子写 if (length <= 0 || resid != 0)，8 KiB 缓冲读 772 B 文件 resid=7420 恒非 0，种子从未落盘（usblog-20261115-132805:480 K60WALL catalogue size=772 resid=7420 rejected）。"
+[[rule]]
+id = "P-249"
+kind = "pitfall"
+title = "同一个字段两种读法都自洽：GLINK 零长度 intent 的分歧会被合并静默改回去"
+source = "docs/engineering/PITFALLS.md"
+check = "python3 scripts/tests/test-k60-glink-d9.py"
+note = "本树逐条丢弃（QcomGlink.c D9 守卫），蜂窝线 0622 整条判损坏；test-k60-glink-intent.c 70 项断言，改用对方写法会失败 37 项"
+
+[[rule]]
+id = "P-250"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-250"
+statement = "A number in patches/*/series may name only one patch; a repeated number must carry a letter suffix on exactly one of the two."
+check = "python3 scripts/tests/test-series-numbering.py"
+note = "Two 0624 entries and a pair of bare 0392 entries survived a green build because patches apply by filename. The gate scans every series file, and its live-tree case is what found the older 0392 collision."
+
+[[rule]]
+id = "P-251"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-251"
+statement = "A gate that reads a config key nobody ever wrote returns 0 forever."
+check = "python3 scripts/check-patch-series.py && python3 scripts/tests/test-patch-series-baseline.py"
+
+[[rule]]
+id = "P-252"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-252"
+statement = "门禁建议删除不可逆的对象之前，必须先证明没有人依赖它；只按命名形状判断的门禁遇到「按引用关系合法」的 tag 时会给出破坏性建议"
+check = "python3 scripts/tests/test-snapshot-tag-release.py"
+
+[[rule]]
+id = "P-253"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-253"
+statement = "The citation regex let configs/ios.config match as configs/ios.c because a shorter extension preceded a longer one that starts with it; the gate then reported a missing file that no document could fix."
+check = "python3 scripts/tests/test-doc-citations-ext.py"
+
+[[rule]]
+id = "P-254"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-254"
+statement = "The pitfall-heading scan must compile its pattern with re.MULTILINE and must not pass a flag where findall takes a position"
+check = "python3 scripts/tests/test-check-rules-pitfall-headings.py"
+
+[[rule]]
+id = "P-256"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-256"
+statement = "check-rules.py 读的 grandfather_through 从来没有被写过，「起点之后」因此退化成「全部」"
+check = "python3 scripts/tests/test-rules-grandfather.py"
+note = "The key now records a measured line (P-155, the last pitfall logged when ad527fd0e added this coverage); the test recomputes it from that commit so the number cannot drift, and asserts that removing the key turns the registry red again."
+
+[[rule]]
+id = "P-260"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-260"
+statement = "A variable the build script resets to empty made the switch in the documentation always ineffective: the flag never reached the compile command."
+waiver = "the gate lives in the audio lane, not here: scripts/tests/test-audio27-define.py runs as the preflight row define delivery is honest in k60-audio-adsp and k60-audio-ios27-carry, and it reads the builder rather than a copy. Register a real check here once that branch merges; until then a copy in this repository would grade a tree nobody builds."
+
+[[rule]]
+id = "P-261"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-261"
+statement = "判据或驱动假设了设备布局（哪块盘、哪个地址、哪个节点），而布局来自另一处事实：只问 LUN 0 的 GPT，modem 的四个 EFS 分区在另一条 LUN，查找必然落空、日志只能说 refused，与真的坏了无法区分。"
+check = 'grep -q "volume lun chosen" scripts/judge-cellular-flight.py'
+note = "2026-11-20 k51/k53 的 native_pong_ufs_read_named_volume 硬编码 hostRead4k(0,1,1,…)；实测 modemst1/modemst2/fsg/fsc = sdf3..sdf6（8/8/8/1 MiB），unixnu = sda38。改为逐个 LUN 查 GPT、恰好一条命中才读，并打印 K60UFS volume name=… lun=…。；原拟 P-260，因 audio 线 2d1dd5fc 先占 main 上的 P-260 而顺延为 P-261。"
+
+[[rule]]
+id = "P-262"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-262"
+statement = "判据把「缺一行」既当没发生又当还没轮到：短窗日志里启动行缺失被判成失败，而它可能只是还没打印。只有正面证据（failed 行、panic）能越过窗口，其余缺行先看最长 wait 秒数是否到 240。"
+check = 'grep -q "hard = bool(refusals) or panic" scripts/judge-cellular-flight.py'
+
+[[rule]]
+id = "P-265"
+kind = "pitfall"
+source = "docs/engineering/PITFALLS.md:P-265"
+statement = "conf/files 钩子挂在 .cache/xnu-work 克隆之前，于是每次都答 tree not seeded、被 || echo 吞成一行日志；音频源从未进 conf/files，pong_audio_amp_probe 一直是弱引用未定义，构建报成功而产物检查器报 FAILED。调用点移到最终 make 之前，失败必须终止构建，刷新脚本要把它插回去。"
+check = 'grep -q "conf-files hook failed" scripts/build-xnu-generic.sh && python3 scripts/tests/test-conf-files-hook-placement.py'
+
+[[rule]]
+id = "P-275"
+statement = "设备树在工具链里只有一个消费者且在第八步；必须先跑 dtc 再开始构建。"
+check = "python3 scripts/check-device-tree.py --out ${K60_OUT:-/opt/k60/trees/ios27-out} --quiet && python3 scripts/tests/test-device-tree.py"
+note = "P-275：585fe75a 手工解冲突时丢了 /* 开头，dts/mondrian.dts 带语法错过了一整天，所有门禁全绿，因为没有任何门禁解析它。第一个消费者是 payload 步的 dtc。修法：e1b6c15f 补回注释开头 + check-device-tree.py 成为早期消费者（0 过 / 1 dtc 拒绝 / 2 树找不到）。"
+
+[[rule]]
+id = "P-277"
+statement = "校验产物时必须重放声明过的变换再整体比较；不许假设逐字节相同，也不许「忽略 N 字节」。"
+check = "python3 scripts/tests/test-ios27-artifacts.py"
+note = "P-277：check-ios27-artifacts.py 最初要求 payload 内核与 kernel/kernel.macho 逐字节相同，而 payload 步声明会跑 patch-armcpu-validate.py --apply 改 8 字节（0x15f2bac），于是拒绝了自己刚产出的正确镜像。修法：临时副本重放同一个打补丁工具，整份 FAT 成员比对，再核对 payload.json 的 kernel_sha256 / payload_kernel_sha256。"
+
+[[rule]]
+id = "P-278"
+statement = "替换 arm64e 函数必须沿用入口建立的返回 ABI（pacibsp -> retab，否则 ret），且必须逐函数判定、从补丁点前的字节取证。"
+check = "python3 scripts/tests/test-armcpu-validate.py"
+note = "P-278：patch-armcpu-validate.py 第一版在 27 的 pacibsp 函数上写普通 ret，跳过 LR 认证；16.6.1 同一函数是普通 arm64、整镜像 retab 为 0，27 整镜像 retab 99,630 次、补丁点前 8 字节是 5f2403d57f2303d5。修法：replacement_for() 按入口字节选 ret/retab，arm64e 缺 pacibsp 就拒绝猜；扫描上界从 len-16 改 len-15，最后那个对齐窗口才搜得到。"
+
+[[rule]]
+id = "P-279"
+statement = "门禁必须区分「读到了但没有」「读不到」和「失败」三种状态；读不到产物时不许报告成产物缺符号。"
+check = "python3 scripts/tests/test-check-kernel-archives.py"
+note = "P-279：check-kernel-archives.py 的 kernel_symbols() 在 nm 退出非零时返回空集，于是 root 写的 0600 内核被普通用户判成「ArmDTPlatform 被 force-load 进不执行的分支」，而内核里该符号有 29 处。修法：返回 None + 打印 nm 的真实报错，调用方退 2（没法判）而不是 1（判为不合格）；环境上把 kernel/payload/boot 三目录 chown 给构建用户。"
+
+[[rule]]
+id = "P-280"
+statement = "判「加载器不支持我们的产物」之前，必须把该加载器实际接受过的同类产物（Apple 自己的）与我们的逐字段比对，并证明构建图实际选中了哪一份加载器源码；两项都做成常驻门禁。"
+check = "python3 scripts/tests/test-ios27-artifacts.py && python3 scripts/tests/test-ios27-firmware.py"
+note = "P-280：DarwinBoot 的 fileset 成员规则（MH_EXECUTE + cpusubtype 与集合逐位相等 + MH_DYLIB_IN_CACHE）与 Apple 24A446 集合 305/305 完全一致，而我们 32 条里只有 com.apple.kernel 一条是 0x80000002；一半的讨论时间花在「放宽守卫/换 pin」上，真因是 fileset_emit.py 只写 flags 没写 cpusubtype。新增 loader_contract() + --flight-ready 拒绝 + 6 条夹具。 同日量出第二层：board.toml 的 [firmware].packages 把 {uefi}/Platforms/Xiaomi 排在 {tree}/package 之前，实际编译的是 vendored DarwinBoot.c（只认 subtype 0 + filetype 2，无 fileset 分支），换 pin 也不会生效；新增 scripts/check-ios27-firmware.py 按 PACKAGES_PATH 顺序解析 DSC 与驱动源码并判定有无 filetype 12 分支（26 例夹具）。"
+
+[[rule]]
+id = "P-281"
+title = "计数器按它被求和的对象命名"
+statement = "报告里的每个数量都要按它真正求过的对象命名，并在同一处把它和别的总量并列；账本只写一个总量，等于邀请读者挑错分母。"
+check = "python3 scripts/tests/test-ios27-artifacts.py"
+note = "2026-11-20：账本写「384 unresolved references」，门禁打印「2262 sites on the panic stub」，两者都是 len(每 bundle 条目表) 得到的 owner-target items；真正的引用点是 650 / 2688。"
+
+[[rule]]
+id = "P-282"
+title = "工具链发不出的标签，不等于加载器判错了"
+statement = "判「消费方太严」之前，既要把消费方接受过的同类产物逐字段摆开，也要确认自己的工具链能不能表达它要求的那个值；修法落在能把值写对的地方，并配一个拒绝代劳其余字段的门禁。"
+check = "python3 scripts/tests/test-k60-fileset-stamp.py && python3 scripts/tests/test-ios27-artifacts.py"
+note = "2026-11-20：本地 clang 在 MachObjectWriter.cpp:199-209 把 arm64e 一律写成 ptrauth 版本 0、非内核形态，ld64 采用 object 的值，所以 com.apple.kernel 的 0xc0000002 只能在链接后补一个字节；scripts/k60-fileset-stamp.py 只改这一位并拒绝代劳 filetype / MH_DYLIB_IN_CACHE / 重复条目。"

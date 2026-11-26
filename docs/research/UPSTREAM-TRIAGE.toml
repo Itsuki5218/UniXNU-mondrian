@@ -1,0 +1,1833 @@
+# 上游提交研判台账
+#
+# 为什么有这张表：报告「有新提交」不等于跟进。只有每个提交都被判过
+# （取 / 不适用 / 暂缓）并写下理由，跟进才算闭环。没有台账，同样几个提交
+# 会被反复"发现"、反复讨论、永远不落地。
+#
+# 规则（AGENTS.md 铁则 6）：
+#   1. 每个 yibiya 镜像的每个分支，都必须有一条 watermark 记录
+#   2. watermark 之后的新提交，必须逐个写进 [[commit]]
+#   3. verdict 只能是 picked / not-applicable / deferred
+#      默认是 picked —— 上游在修真问题，每个修复都值得取。
+#      not-applicable 只给纯文档；deferred 只给「物理上套不上我们的树」。
+#      「我会写得不一样」不是理由。
+#   4. deferred 必须写 reason 和 review_after（否则等于忘记）
+#
+# scripts/check-upstream-triage.py 会在构建前检查这些。加新镜像时
+# 也要在这里加一条 [[branch]]，否则门禁会报"未登记分支"。
+#
+# 最后更新：2026-11-12
+
+[[commit]]
+sha = "6bde2772eaacd92dcd5a2801fa40ce02781382c6"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "feat(gpu): hand the framebuffer to the Adreno after stage A passed"
+date = 2026-11-12
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（board.toml, docs/plans/GPU-ENABLE-PLAN.md, porting.toml）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "8cdfcffa042ea63177287c8ba4e6b0a2302cc982"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "feat(gpu): decouple the GPU addon mount from the offline broker"
+date = 2026-11-13
+verdict = "deferred"
+reason = "本仓该脚本有 65 行本地改动（PLATFORM_ARCHIVES 的电池归档钩子、bt/thermal 钩子，P-190），整文件覆盖会丢（scripts/build-xnu-4k-baseline.sh）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "4727ae3b62a7d904f1f637f8dd7c0f083edaebda"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "feat(gpu): carry the Adreno Metal plugin inside the kernel"
+date = 2026-11-13
+verdict = "deferred"
+reason = "本仓该脚本有 65 行本地改动（PLATFORM_ARCHIVES 的电池归档钩子、bt/thermal 钩子，P-190），整文件覆盖会丢（scripts/build-xnu-4k-baseline.sh, scripts/gen-k60-metal-blob.py）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "22785bd3c7d9cc0860e4dacc99d4ff87bb7a92d9"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "fix(gpu): create the addon directories before deploying into them"
+date = 2026-11-13
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/0610-k60-metal-plugin-deploy.patch）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "60f04cb4a453ce2c518aa61b55e3a6fe570b6c8b"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "debug(touch): inspect physical report acquisition"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "fa564b80bd67047a0cb0686d3aad2e2522f4c1b5"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(touch): record physical acceptance failure"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（docs/plans/GOODIX-TOUCH-PORT.md, porting.toml）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "016b384cfa25a0ed0d92b9215892db2f371bb0ff"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "fix(touch): wait config state before completion"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "e99bfcd7dd738e15a14aa96037b915443f679161"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(touch): capture physical report evidence"
+date = 2026-11-14
+verdict = "not-applicable"
+reason = "纯文档/状态文件，无可执行内容"
+
+[[commit]]
+sha = "fbc7e6c811e9cbc4077a63a81d7d4df661be4c08"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "debug(touch): inspect fw state and diffdata"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "56fc9b442a87a0479d2db16aab84e63404159baf"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "fix(touch): repair diagnostic hunk prefixes"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "e6bad4753d656a770ba1d04e16c96a1d57f63825"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "fix(touch): repair diagnostic hunk prefixes"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "e2187871c3e3870dfdf967c20d4807382a3b5b6a"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "fix(touch): strip stale plus prefixes"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "dd36d72ac66d9ae27e0419f9f9bb702f38009e88"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(touch): record cfgfix round evidence"
+date = 2026-11-14
+verdict = "not-applicable"
+reason = "纯文档/状态文件，无可执行内容"
+
+[[commit]]
+sha = "e3aeabf214d3fd9c587d80e176847813dfcc4bb9"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "fix(touch): separate config state from command ack"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch, scripts/test-goodix-config.py）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "58f2b3e91fe14dfe7383b857be3820c1fbdbf1ba"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(touch): correct scan evidence and next test"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（docs/ops/HANDOFF.md, docs/plans/GOODIX-TOUCH-PORT.md, porting.toml）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "631efc31e666a923e7c85da93cc99c21e1caac2b"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "fix(touch): enable Xiaomi coordinate reports"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch, scripts/test-goodix-config.py）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "184d9989a97750916601eddc07e4ed250b0762a7"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(touch): record actual coordinate enable"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（docs/ops/HANDOFF.md, docs/plans/GOODIX-TOUCH-PORT.md, porting.toml）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "6f313c73c122c535a4cfa727e89d123f1e120b1b"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(touch): clarify unqualified host mode"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "3bad40c508bb4c59fda61155a97a119084c18b91"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(touch): deliver offline coordinate candidate"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（docs/ops/HANDOFF.md, docs/plans/GOODIX-TOUCH-PORT.md, porting.toml）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "2a7b2000f25d123525e2b70e8981094ea5483d1e"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "perf(touch): drop per-report diagnostics"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "c156278e12ad94b985014c03ae739dd8c4108dd3"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(touch): record verified physical touch"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（docs/ops/HANDOFF.md, docs/plans/GOODIX-TOUCH-PORT.md, porting.toml）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "fd33f9ce3ecc365d9acda73def1f8312f1507a32"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "merge: carry verified touch and coordinate reporting"
+date = 2026-11-14
+verdict = "deferred"
+reason = "本仓对应文件有本地改动，需人工合并（）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "bb85bb28712be6397586fde0847965140df71b64"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(readme): record touch and GPU status"
+date = 2026-11-14
+verdict = "not-applicable"
+reason = "纯文档/状态文件，无可执行内容"
+
+[[commit]]
+sha = "8eb264dad90065e559aa40691fdec0abf4e670be"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "perf(gpu): time present stages"
+date = 2026-11-14
+verdict = "deferred"
+reason = "PongMetal 四文件是一套（Plugin/Scanout/Policy 各有本地改动），要成组取（drivers/PongMetal/GpuScanoutPresenter.h, drivers/PongMetal/PongMetalPlugin.mm, drivers/PongMetal/PongMetalScanout.h）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "1bd3f5b4d85308de57302e6cb5dae01172184304"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(gpu): record pacing attribution plan"
+date = 2026-11-14
+verdict = "not-applicable"
+reason = "纯文档/状态文件，无可执行内容"
+
+[[commit]]
+sha = "e89d27df98646de3cd2165580830afb243a3df59"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(gpu): note per-frame texture lifetime bound"
+date = 2026-11-14
+verdict = "deferred"
+reason = "PongMetal 四文件是一套（Plugin/Scanout/Policy 各有本地改动），要成组取（drivers/PongMetal/GpuScanoutPresenter.h）"
+review_after = "下一轮 GPU/display 线合并时成组比对（先跑 cmp 段表再取）"
+
+[[commit]]
+sha = "27a33321355b1aaabd24eb6eac271f005840979b"
+repo = "yibiya/UniXNU-mondrian"
+branch = "main"
+subject = "docs(gpu): record measured present stages"
+date = 2026-11-14
+verdict = "not-applicable"
+reason = "纯文档/状态文件，无可执行内容"
+
+[meta]
+updated = "2026-11-15"
+
+# ---------------------------------------------------------------- 分支水位
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+mirror = "references/yibiya-upstream"
+branch = "main"
+watermark = "27a33321355b1aaabd24eb6eac271f005840979b"
+note = "CI 与文档，无硬件内容"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+mirror = "references/yibiya-upstream"
+branch = "fix/touch-gpu-bringup"
+watermark = "81dd415e584a0b4b54bf7c63df3269717cb6abb3"
+note = "触摸/GPU 主线分支，已部分采纳（见 cc584ca）"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+mirror = "references/yibiya-upstream"
+branch = "fix/boot-v4-repack"
+watermark = "7b66697dd22eeab378e534e2192060d339b2e7e4"
+note = "v4 打包偏移修复，我们不适用"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+mirror = "references/yibiya-upstream"
+branch = "fix/ui-startup-blob"
+watermark = "2917907d5ef4af9ffd1b560bcaeba302456a00d3"
+note = "launchd / UI 库，未评估"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+mirror = "references/yibiya-upstream"
+branch = "fix/k60-measured-high-window"
+watermark = "2d29a2fba4f4643d616d16badde8f0a0c65a130a"
+note = "内存窗口，未评估"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+mirror = "references/yibiya-upstream"
+branch = "feat/first-frame-20261107"
+watermark = "70a1e4ca361a1116bc0ec1563bac74771c79f81c"
+note = "首帧，未评估"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+mirror = "references/yibiya-upstream"
+branch = "chore/archive-darwin24-main-20261103"
+watermark = "10d1be3b9fad72abc890f5c17566951599e06616"
+note = "归档分支，不取"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+mirror = "references/yibiya-upstream"
+branch = "upstream-fix"
+watermark = "522c6ead7e1f60ed52f7c68f004a06c347b4009f"
+note = "launchd helper，未评估"
+
+[[branch]]
+repo = "yibiya/UniXNU"
+mirror = "references/yibiya-unixnu-upstream"
+branch = "main"
+watermark = "982e41f084b23d32ba7f574462f0e724fee5ac03"
+note = "框架主线"
+
+[[branch]]
+repo = "yibiya/UniXNU"
+mirror = "references/yibiya-unixnu-upstream"
+branch = "fix/k60-input-adt"
+watermark = "569b80eea6ba3c0d71023ae63dbec0a084316a16"
+note = "[adt.arm-io.*] 生成器修复，对触摸/按键 DT 直接相关"
+
+[[branch]]
+repo = "yibiya/UniXNU"
+mirror = "references/yibiya-unixnu-upstream"
+branch = "fix/ufs-data-payload"
+watermark = "9a32b612214e3bd3399355256c24387547b3d132"
+note = "UFS Data 不该挂 ram seed，我们 config 两个都开了"
+
+[[branch]]
+repo = "yibiya/UniXNU"
+mirror = "references/yibiya-unixnu-upstream"
+branch = "feat/smp-0340"
+watermark = "4d6d0e4a1a0241528ad058cb772519e24fb8459f"
+note = "SMP，未评估"
+
+[[branch]]
+repo = "yibiya/uefi-mondrian"
+mirror = "references/yibiya-uefi-upstream"
+branch = "main"
+watermark = "4a6966b351d3fe76a57be400bd7a9ff9b3628f9f"
+note = "Mu_Basecore 版本重钉，固件自 11-02 未重建"
+
+# ---------------------------------------------------------------- 逐提交研判
+
+[[commit]]
+sha = "c80e0e1"
+subject = "fix(input): adapt real Goodix and HID to K60"
+verdict = "picked"
+how = "手工重写（cc584ca），非 git cherry-pick"
+reason = "触摸驱动从 5,452 行缩到 1,039 行，采用其实现；同时改 userland/touch.c 与 touch.h"
+date = "2026-11-11"
+
+[[commit]]
+sha = "04a819c"
+subject = "fix(touch,gpu): adopt the upstream handshake, config download"
+verdict = "picked"
+how = "手工重写（d82c26e / 9e4811e / be12a79 / 86446b2）"
+reason = "启动选项握手、config 下载、坐标模式三段，按官方 goodix_brl_hw.c 实现"
+date = "2026-11-12"
+
+[[commit]]
+sha = "04bda86"
+subject = "fix(touch,power): land the handshake, config download and battery link"
+verdict = "picked"
+how = "部分采纳"
+reason = "确认 1488 字节 config 匹配本机（config_id 0x640fdf7d, version 0x46）；电池部分因缺 ADSP PAS1 未取"
+date = "2026-11-12"
+
+[[commit]]
+sha = "81dd415"
+subject = "fix(board): run the touch driver at its publishing stage"
+verdict = "not-applicable"
+reason = "我们 board.toml 第 179 行已有 k60_touch_se=6，无需再加；实测该 stage 会让内核挂死，已改回 19"
+date = "2026-11-12"
+
+[[commit]]
+sha = "ffb9fb7"
+subject = "fix(bootimg): align v4 payloads after header page"
+verdict = "picked"
+how = "取其测试思路，重写为 scripts/tests/test-bootimg-layout.py"
+reason = "修复本身不适用：我们的 mkbootimg.py 第 130 行已有 pad_file(output, 4096)，实测 header_size=1584 但 section 从 4096 开始、签名区 4096 全零、长度自洽。但该提交附带的 scripts/test-repack-boot.py（77 行回归测试）是我们缺的：我们没有任何测试验证 boot.img 布局。已按同样思路写出 test-bootimg-layout.py，固定四件事（v4 头部/section 偏移/gzip+DTB 结构/签名区），并用 --selftest 证明它能抓到 P-149 形态。三个真实镜像验证：keep DTB=1866 OK、r54-fixed DTB=2925 OK、r52 DTB=480692 被正确判为 P-149。"
+date = "2026-11-12"
+
+[[commit]]
+sha = "b1d07d3"
+subject = "docs(boot): record v4 packaging regression"
+verdict = "not-applicable"
+reason = "文档提交，对应 ffb9fb7 的问题我们不存在"
+date = "2026-11-12"
+
+[[commit]]
+sha = "1e0030e"
+subject = "docs(boot): record persistent Data loader conflict"
+verdict = "deferred"
+reason = "描述 persistent Data loader 冲突，与 fix/ufs-data-payload 同源；等 5fba86d 评估完一起处理"
+review_after = "2026-11-13"
+
+[[commit]]
+sha = "5fba86d"
+subject = "fix(payload): omit ram seed for persistent UFS Data"
+verdict = "deferred"
+reason = "我们 configs/mondrian_defconfig 同时有 CONFIG_XNU_OWNER_DATA_MOUNT=y 和 CONFIG_XNU_OWNER_DATA_UFS=y；需先确认哪个生效、payload 是否挂了不该挂的 initrd（我们镜像 ramdisk 192 MiB）"
+review_after = "2026-11-13"
+
+[[commit]]
+sha = "a1b4bc9"
+subject = "docs(payload): distinguish UFS and memory Data"
+verdict = "deferred"
+reason = "同 5fba86d"
+review_after = "2026-11-13"
+
+[[commit]]
+sha = "1e1a70e"
+subject = "fix(adt): preserve configured arm-io metadata"
+verdict = "deferred"
+reason = "让 [adt.arm-io.*] 生效，可治本解决 board.toml 的 avdd-gpio / max-x / max-y 被忽略；但触摸冻结中，且需先决定 DTS 与 board.toml 谁是真源"
+review_after = "2026-11-13"
+
+[[commit]]
+sha = "569b80e"
+subject = "docs(adt): document absolute peripheral metadata"
+verdict = "deferred"
+reason = "同 1e1a70e"
+review_after = "2026-11-13"
+
+# ---- 2026-11-12 10:20-10:47 新增 ----
+
+[[commit]]
+sha = "182c0a2"
+subject = "fix(adt): retain CPU and UFS handoff properties"
+verdict = "picked"
+how = "直接取 scripts/unixnu/devicetree.py + scripts/test-devicetree-handoff.py"
+reason = "U32/U64 表补了 pong,ufs-* 与 pong,smmu-* 九个名字，CPU 节点加 cpu-id、cpus 加 max_cpus。我们 DTS 里这九个属性全都有，之前类型不对所以导出成 bytes。他的测试跑了：2 tests OK。"
+date = "2026-11-12"
+
+[[commit]]
+sha = "9a32b61"
+subject = "docs(adt): document CPU and UFS handoff bindings"
+verdict = "not-applicable"
+reason = "纯文档，对应 182c0a2，代码已取"
+date = "2026-11-12"
+
+[[commit]]
+sha = "810eecb"
+subject = "docs(boot): record ADT contract omissions"
+verdict = "not-applicable"
+reason = "纯文档，记录 ADT 契约缺项，正是 182c0a2 修的问题"
+date = "2026-11-12"
+
+[[commit]]
+sha = "e7391cb"
+subject = "fix(ui): keep initial native lockscreen locked"
+verdict = "deferred"
+reason = "改 0340-k60-uilib-deploy.patch（3844 行重写）+ userland/ui_compat.c。我们 0340 有 1,052,856 B（上游 491,930 B），差异很大，直接替换会覆盖我们的改动，需要先比对再决定"
+review_after = "2026-11-13"
+
+[[commit]]
+sha = "5abea9a"
+subject = "docs(boot): record unchanged-kernel recovery candidate"
+verdict = "not-applicable"
+reason = "纯文档，porting.toml 元数据"
+date = "2026-11-12"
+
+[[commit]]
+sha = "f445745"
+subject = "docs(input): record live transport and lockscreen state"
+verdict = "not-applicable"
+reason = "纯文档，PITFALLS + porting.toml。但内容值得读：记录 live transport 和 lockscreen 状态"
+date = "2026-11-12"
+
+[[commit]]
+sha = "4a6966b35"
+subject = "submodule: repin Mu_Basecore to release/202608 HEAD"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：uefi-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "9269d7728"
+subject = "fix(wallpaper): permit explicit native stock restore"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 fix/boot-v4-repack"
+date = "2026-11-12"
+
+[[commit]]
+sha = "aec8dc3fb"
+subject = "docs(ui): record live native wallpaper guard"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 fix/boot-v4-repack"
+date = "2026-11-12"
+
+[[commit]]
+sha = "5ee976f53"
+subject = "docs(ui): record verified wallpaper recovery image"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 fix/boot-v4-repack"
+date = "2026-11-12"
+
+[[commit]]
+sha = "8e691d5d2"
+subject = "fix(input): publish PMIC key arbiter node"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 fix/boot-v4-repack"
+date = "2026-11-12"
+
+[[commit]]
+sha = "2d6b86e05"
+subject = "fix(input): supply measured GPIO touch pin roles"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 fix/boot-v4-repack"
+date = "2026-11-12"
+
+[[commit]]
+sha = "9c9d5f52e"
+subject = "fix(input): stop reporting volume keys from PON status"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 fix/boot-v4-repack"
+date = "2026-11-12"
+
+[[commit]]
+sha = "7b66697dd"
+subject = "fix(input): publish all three PMIC keys"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 fix/boot-v4-repack"
+date = "2026-11-12"
+
+[[commit]]
+sha = "0d757719b"
+subject = "docs(drivers): order the driver map per the requested sections"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "a2bb27aaa"
+subject = "docs(drivers): map all 16 official driver guides to K60"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "31eefaeff"
+subject = "docs(research): read every device page N-Z"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "db94d5283"
+subject = "docs(devices): diff the mzyxsl K60 port"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "a91fdf50c"
+subject = "docs(research): verify the Chinese documentation mirror"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "f09f36004"
+subject = "docs(state): record the TWRP and Windows-git rules"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "dd2555818"
+subject = "docs(touch): plan the Goodix port from the marble/fuxi references"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "3ace22d6d"
+subject = "fix(adt): publish the K60 touch panel maxima"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "873ba9316"
+subject = "feat(kernel): embed the K60 init helper into the kernel image"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "955a58d20"
+subject = "fix(0391): mirror the proven 0340 vnode write block; add post-compaction ledger"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "230046d7d"
+subject = "docs(ledger): record the 15 regressions and the correct next path"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "be3673773"
+subject = "k60: touch/keys bring-up, GPU scanout rebase, 8-step research docs"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "77bb520b5"
+subject = "k60: freeze patch series; drop GPU scanout until archive link is fixed"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-08"
+
+[[commit]]
+sha = "6c1e1f165"
+subject = "k60(touch): embed Goodix GT9916 firmware extracted from the device"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "2901026b5"
+subject = "docs(readme): rewrite for the 2026-11-09 iOS 16.6.1 state"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "7da999e63"
+subject = "fix(input): three-part root-cause fix for keys/touch not running"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "bbf83286b"
+subject = "fix(input): bump pong_buttons.c new-file hunk to 150 added lines (thread_t re-ad"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "abd9eaaa0"
+subject = "feat(patches): stage BT/audio/120Hz patch sets (0500-0506) verified in combo aga"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "19faa19b7"
+subject = "fix(bt): add weak kernel stubs for armcpu_spi_* and native_gpu_addon_stage so th"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "c3d5c63b5"
+subject = "feat(wifi): stage PongWifi final patch series (0001-0009) into patches/wifi/"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "1605750dc"
+subject = "feat(patches): stage memory 8GiB and UFS concurrent patch sets for version contr"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "7e13afd8c"
+subject = "fix(input): keys driver now runs - gate + PONG define + GPU-before-touch order"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "9c325b7f5"
+subject = "fix(touch): gate the SE path behind k60_touch_se=1; DT verification now passes"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "03c7c3dc1"
+subject = "feat(reset): automatic return to fastboot verified on device - no key press need"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "2c9eac9e8"
+subject = "fix(repro): make the public repo buildable - 8 patches from issue #2 investigati"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "1e93ab89c"
+subject = "chore(repo): drop dangling NativeMetal submodule declaration; archive 8-step aud"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "1285ccf0a"
+subject = "feat(display): 120Hz effective with BT and audio patches in the same kernel"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "807e0d933"
+subject = "fix(series): drop never-committed 0403 patch reference; add ops docs and hard ru"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "0fd703c8a"
+subject = "fix(data): align Data volume UUID with the committed seed and fail the build on "
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "da9d98d51"
+subject = "docs(touch): FDT pin truth, PMIC SPMI path, pitfalls P-63..P-70 and stage ladder"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-09"
+
+[[commit]]
+sha = "47f33678a"
+subject = "fix(xnu): shared-cache root layout, console perms and boot-script fixes"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "960081419"
+subject = "fix(data): repair zeroed resource-fork blocks from the pristine IPSW"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "53ef046a2"
+subject = "feat(data): 2 GiB Data window installer"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "6295ab449"
+subject = "fix(data): bind the kernel to the 2 GiB seed volume UUID"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "13f2f3eac"
+subject = "fix(os-window): repair resource forks zeroed by the window copy"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "2b1120040"
+subject = "docs(state): record the resource-fork root cause and the two build-order defects"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "9639e5d9d"
+subject = "docs(state): record the verified boot after the fork repair"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "212a12b42"
+subject = "fix(board): disable the bring-up watchdogs"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "d29bce7e2"
+subject = "docs(state): the fastboot returns were the 300 s bring-up watchdogs"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "c40738505"
+subject = "docs(state): second resource-fork pass and its verified result"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "7041358df"
+subject = "fix(diagnostics): compare whole resource forks, not only all-zero blocks"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "74be7da32"
+subject = "docs(state): the dyld/UIKit absence was an OS-vs-SystemOS misread"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "640e02c44"
+subject = "fix(init): point dyld at the union-mounted shared cache"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "97debfb95"
+subject = "feat(data): stream the 2 GiB seed into the resized window"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "792157f1f"
+subject = "build(drivers): restore the NativeMetal submodule at da7aedd"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "69b7cfda5"
+subject = "feat(diagnostics): read the shared-region start address for pid 26"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "b80924d93"
+subject = "feat(boot): ship the helper and the curated job set in the kernel"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "3aa279fca"
+subject = "fix(init): keep the job archive reader in step with the records"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "c3d390ae6"
+subject = "fix(init): read the archive fields at their real offsets"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "522c6ead7"
+subject = "fix(prelink): give launchd the helper it needs to reach the main queue"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-10"
+
+[[commit]]
+sha = "f291b523e"
+subject = "fix(userland): defer SpringBoard preferences"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-11"
+
+[[commit]]
+sha = "ac5481d76"
+subject = "fix(userland): rebuild the deployed UI blob"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-11"
+
+[[commit]]
+sha = "b8d6ab949"
+subject = "fix(boot): retain candidate userland preparation"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-11"
+
+[[commit]]
+sha = "c6e555c18"
+subject = "fix(userland): embed the rebuilt UI library"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-11"
+
+[[commit]]
+sha = "6c4681169"
+subject = "docs(boot): record the current UI library cutover"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-11"
+
+[[commit]]
+sha = "06fc98a1e"
+subject = "fix(boot): retain event publisher job contracts"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-11"
+
+[[commit]]
+sha = "5198a6799"
+subject = "fix(boot): restore selected event publishers"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-11"
+
+[[commit]]
+sha = "2917907d5"
+subject = "docs(boot): record Firehose and publisher evidence"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-11"
+
+[[commit]]
+sha = "8839ef8a5"
+subject = "chore(build): record cand7 archive inputs"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-11"
+
+[[commit]]
+sha = "2994f1fd8"
+subject = "fix(input): supply actual K60 touch metadata"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "6565837d3"
+subject = "fix(gpu): use monitor access for K60 RSC"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "4eb839519"
+subject = "fix(gpu): map only consumed GCC pages"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "c80e0e1c9"
+subject = "fix(input): adapt real Goodix and HID to K60"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "5d2d07e8e"
+subject = "docs(bringup): record desktop and real hardware"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "61544e3f6"
+subject = "fix(gpu): link actual scanout and mailbox"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "208869cc5"
+subject = "chore(build): record actual Adreno flag input"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "04a819c4b"
+subject = "fix(touch,gpu): adopt the upstream handshake, config download and direct RSC acc"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "1b097285c"
+subject = "docs(porting): record the adopted touch and GPU upstream findings"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "0eb295a02"
+subject = "build(gpu): compile the iOS Metal stack on a Linux host"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "97551c889"
+subject = "docs(porting): claim the in-progress power sources and the GPU build result"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "d997c6b0f"
+subject = "fix(display): keep retained layers and blend them correctly"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "04bda86f2"
+subject = "fix(touch,power): land the handshake, config download and battery link"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "81dd415e5"
+subject = "fix(board): run the touch driver at its publishing stage"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "ffb9fb70a"
+subject = "fix(bootimg): align v4 payloads after header page"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "b1d07d37a"
+subject = "docs(boot): record v4 packaging regression"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "1e0030e1e"
+subject = "docs(boot): record persistent Data loader conflict"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "810eecb9e"
+subject = "docs(boot): record ADT contract omissions"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "5abea9af3"
+subject = "docs(boot): record unchanged-kernel recovery candidate"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "e7391cb02"
+subject = "fix(ui): keep initial native lockscreen locked"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "f44574515"
+subject = "docs(input): record live transport and lockscreen state"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "0a5474b6d"
+subject = "docs(input): distinguish code inclusion from reports"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "ea885aaa0"
+subject = "docs(debug): record connected CDC capabilities"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "7a0f7b22a"
+subject = "fix(touch): use actual config staging buffer"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "e98c2908f"
+subject = "docs(touch): record actual config staging evidence"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "83bb1181f"
+subject = "fix(input): select native no-home gesture policy"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "99abc1752"
+subject = "fix(wallpaper): select genuine stock via native API"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "3ba274688"
+subject = "docs(ui): record native gesture and wallpaper contracts"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "7a91ff587"
+subject = "docs(input): qualify native gesture provenance"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "7bb1fd297"
+subject = "fix(debug): expose bounded native UI console sink"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "3fc388181"
+subject = "docs(debug): qualify selected native UI sink"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "8e691d5d2"
+subject = "fix(input): publish PMIC key arbiter node"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "2d6b86e05"
+subject = "fix(input): supply measured GPIO touch pin roles"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "9c9d5f52e"
+subject = "fix(input): stop reporting volume keys from PON status"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "7b66697dd"
+subject = "fix(input): publish all three PMIC keys"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "ca208ba5d"
+subject = "merge: carry the verified 2026-11-12 bring-up onto main"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "25d621b2f"
+subject = "feat(gpu): start Adreno 730 and make the scanout gate readable"
+verdict = "picked"
+how = "文件级提取（pick-upstream.py）"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "d855ce2d4"
+subject = "docs(gpu): record why the R1 gate needs the board"
+verdict = "not-applicable"
+how = "纯文档"
+reason = "自动记录：UniXNU-mondrian 分支 main"
+date = "2026-11-12"
+
+[[commit]]
+sha = "8cdfcffa0"
+subject = "feat(gpu): decouple the GPU addon mount from the offline broker"
+verdict = "deferred"
+how = "仅研判，未取"
+reason = "本板 Metal 交付链未启用（0404-k60-metal-deploy 未入 patches/xnu/series，无 .publish/.clients 种子），取过来没有可验证的落地路径；恢复 GPU 路线时重评。"
+review_after = "2026-11-20"
+date = "2026-11-13"
+
+[[commit]]
+sha = "6bde2772e"
+subject = "feat(gpu): hand the framebuffer to the Adreno after stage A"
+verdict = "deferred"
+how = "仅研判，未取"
+reason = "同上：Adreno 当前 startup 后仍 no accelerator published，framebuffer 交接的前置条件在板上不成立；恢复 GPU 路线时重评。"
+review_after = "2026-11-20"
+date = "2026-11-13"
+
+
+[[commit]]
+sha = "22785bd3c"
+subject = "fix(gpu): create the addon directories before deploying into"
+verdict = "deferred"
+reason = "这条改的是上游自己的 patches/xnu/0610-k60-metal-plugin-deploy.patch；我们的树没有这个文件，本地等价实现是 0610-k60-metal-seeds.patch（内核在 Data 挂载时写 .publish/.clients），套上去会形成两条部署路径"
+review_after = "2026-12-15"
+date = "2026-11-13"
+
+[[commit]]
+sha = "4727ae3b6"
+subject = "feat(gpu): carry the Adreno Metal plugin inside the kernel"
+verdict = "deferred"
+reason = "同上：新增的是上游 0610-k60-metal-plugin-deploy.patch 与 scripts/gen-k60-metal-blob.py，我们的 0610-k60-metal-seeds.patch 已用另一条机制满足 PongMetalPlugin 的 publish/clients 要求；物理上无法直接 apply 到不存在的文件"
+review_after = "2026-12-15"
+date = "2026-11-13"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+branch = "chore/archive-stale-clone-wip"
+mirror = "references/yibiya-upstream"
+watermark = "4d088d8bf4c295199937cf733eed6f9b699268ad"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+branch = "docs/k60-gpu-repair-plan-20261112"
+mirror = "references/yibiya-upstream"
+watermark = "3c456d5fa582d16240b7a7a937929d80560e64ba"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+branch = "fix/goodix-reset-handshake"
+mirror = "references/yibiya-upstream"
+watermark = "c156278e12ad94b985014c03ae739dd8c4108dd3"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+branch = "fix/metal-client-timing"
+mirror = "references/yibiya-upstream"
+watermark = "75bd5920e7a0b12e26cd6440a270a89f73ddd9b0"
+
+[[branch]]
+repo = "yibiya/UniXNU-mondrian"
+branch = "fix/metal-deploy-scratch"
+mirror = "references/yibiya-upstream"
+watermark = "b57630a78ee62130e68b4a37766de1b7fa99e130"
+
+[[commit]]
+sha = "4d088d8bf4c295199937cf733eed6f9b699268ad"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: chore: archive superseded working-tree edits from the stale clone. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "3c456d5fa582d16240b7a7a937929d80560e64ba"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): plan staged K60 hardware recovery"
+
+[[commit]]
+sha = "00505e0c1527776d7c04f047078cd0185f97f33d"
+verdict = "not-applicable"
+reason = "Documentation only: docs(k60): finalize morning verification handoff"
+
+[[commit]]
+sha = "215fb9b3595eb4681d3a5d725c23bc3a2d65ec14"
+verdict = "not-applicable"
+reason = "Documentation only: docs(k60): record real HID and panel progress"
+
+[[commit]]
+sha = "a61c68d38e9ad5e90c020eaf975a1cdf6bc6cad4"
+verdict = "not-applicable"
+reason = "Documentation only: docs(display): record integrated verification image"
+
+[[commit]]
+sha = "ef2389b608ecf85aafb33e56cfb1192d3a2ec8f7"
+verdict = "not-applicable"
+reason = "Documentation only: docs(input): record HID and panel repair contracts"
+
+[[commit]]
+sha = "deacd3a91633c098c07c86ce7f75ce0cc4fa62ef"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(display): restore inherited frame cadence. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "5bdd3a423d39998316d75e80fa33aa4654e2ed7e"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(input): load real HID framework for consumers. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "ae96f86d9f60db28b1b51e3413351149ee46c830"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(input): preserve volume-key failure recovery. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "f8c49f8dba3ce3d2e028f30e9d08ecdb8e8f2d03"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): record IOVDD repair image"
+
+[[commit]]
+sha = "e72c735ba84b4cdc357209c2b5932542207f9aa9"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(touch): initialize RPMh mutex inside kernel. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "71d8941eac8467026e0221293f2e446a377b370b"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): record proven VRM request contract"
+
+[[commit]]
+sha = "d82df471cfb5bda1ac87eb54309747d5e9f9a305"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(touch): request actual IOVDD through RPMh. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "615ab18e988d96c4fcbec092ae896fe011fd177e"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(boot): restore unattended fastboot recovery. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "98fcdb41014478004b14e21adf0802163ac8f17a"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): record observer image provenance"
+
+[[commit]]
+sha = "ec82bc9f8ca5a5c1b24848c6d640bb2eeaef18dc"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): record bounded observer experiment"
+
+[[commit]]
+sha = "fb74efc9b7764597a45e44ef6902fbd91b251c01"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: debug(touch): sample PMIC state via shared observer. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "67bb90fd23958f99bb88ac4420fe017eb57f3d56"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): record pad transitions and no response"
+
+[[commit]]
+sha = "add6fe63595be1a461ce2e8f84dd57717896cb50"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): record GPIO probe build provenance"
+
+[[commit]]
+sha = "3cf75ef30dba317baa637291ed692b742a258603"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): bound regulator measurement claims"
+
+[[commit]]
+sha = "9bcc95f6014e00f5ec0fb7c2105d25e0f1ed5b3d"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): record failed identity and safe probe"
+
+[[commit]]
+sha = "a105641acac2cb035a03a35282cb3ba40b5bf64e"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: debug(touch): sample known output pads. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "bae9df2ed044ad85db71b19d802bd67c2057464f"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): record target protocol evidence"
+
+[[commit]]
+sha = "98ce70b5d433cc1ef434a710fb1bc3059d011876"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(touch): match actual Berlin D power-on. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "1010e8b3939a14201e4bc01424861b0cee6e4245"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): replace invalid GPIO role inference"
+
+[[commit]]
+sha = "2d3d0232dc4d5927120a4fa4df06d4f39b0c1c3c"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(touch): use documented SM8475 SPI roles. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "4d829535f90754b31ee9f185a7d20b40f49ef280"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): record failed corrected handshake"
+
+[[commit]]
+sha = "e6a63f50446c0616455fdbf32ba5dc827ec8cf63"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): qualify handshake and pad proof"
+
+[[commit]]
+sha = "5a71f9e76f9dddd18e2cf1c2d7fdd0482c67460a"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(touch): keep boot confirmation in power-on. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "3cace738f520ae749334d3d2457f748a0a1cc4e2"
+verdict = "not-applicable"
+reason = "Documentation only: docs(touch): record live handshake failure"
+
+[[commit]]
+sha = "713654e8b21466d642f3b751c35bd96556563c8e"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(touch): prepare SPI before boot handshake. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "75bd5920e7a0b12e26cd6440a270a89f73ddd9b0"
+verdict = "not-applicable"
+reason = "Documentation only: docs(display): record missing probe connection"
+
+[[commit]]
+sha = "b33b0f094b74dd73c3b2583537dd8610f7c09b75"
+verdict = "not-applicable"
+reason = "Documentation only: docs(display): record guarded cadence build"
+
+[[commit]]
+sha = "de671a18d7e64a725a182bb72b61b33c5abd1a37"
+verdict = "not-applicable"
+reason = "Documentation only: docs(display): track guarded hardware probe"
+
+[[commit]]
+sha = "09a83f1bc45fe40f84e9bd688dec1bc2965605e9"
+verdict = "not-applicable"
+reason = "Documentation only: docs(display): record read-only counter guards"
+
+[[commit]]
+sha = "fcc998f009867f248551d7c5faa9f71171059645"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(display): observe guarded panel counters. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "4f1752f46760cfb964a777a053d907dd395b7934"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): align frontend status with hardware"
+
+[[commit]]
+sha = "6d0bada0c9f8a550635c67722aab2be11ef7a6a4"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record verified once policy repair"
+
+[[commit]]
+sha = "aef98f8221bca9de41ded625f38dbd795bd24b7e"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record once policy repair build"
+
+[[commit]]
+sha = "e5875fb949ee41953d9a9715370f12dd440380fd"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record dispatch generation root cause"
+
+[[commit]]
+sha = "044f0dd31133be5c15e498745f3008f2a59b619e"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): trust dispatch once completion contract. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "9515106665965903511341b2ae1848d2a1f0c376"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record RGB probe build verification"
+
+[[commit]]
+sha = "a1b999f6b158265d2ab81b5b6e205eb9b5dec7fd"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): describe bounded RGB observations"
+
+[[commit]]
+sha = "69571c30756e2bf14ae4be2734c34e1ce256629c"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): observe completed RGB frame cadence. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "c8cfc14a8447671ccc17ddbf89c491d67f941d66"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record unchanged visible cadence"
+
+[[commit]]
+sha = "414ccbaba354056a2f5c35271c08f2381db746e0"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): expose native client timing evidence. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "1710b3c434f63742c5ceccc69cd5bf589acd4b63"
+verdict = "not-applicable"
+reason = "Documentation only: merge: carry the verified GPU deployment and performance work"
+
+[[commit]]
+sha = "b57630a78ee62130e68b4a37766de1b7fa99e130"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record fragmented cache batch proof"
+
+[[commit]]
+sha = "edd5e601a7da6cf2eef4ac5495ae7739d0cd6106"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: perf(gpu): batch cache maintenance across spans. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "fb26fcd65dc0dabc90229d7317ccb2fd8db237c3"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): preserve read-only Data diagnostics. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "c80b157ede84bac4f465fbd50766f53809fbfe16"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record deployment repair criteria"
+
+[[commit]]
+sha = "bd5b50f597fc21fd6d7949ef2aaa2c103d6b7568"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): deploy with mapped scratch and real dirs. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "75bd5920e7a0b12e26cd6440a270a89f73ddd9b0"
+verdict = "not-applicable"
+reason = "Documentation only: docs(display): record missing probe connection"
+
+[[commit]]
+sha = "b33b0f094b74dd73c3b2583537dd8610f7c09b75"
+verdict = "not-applicable"
+reason = "Documentation only: docs(display): record guarded cadence build"
+
+[[commit]]
+sha = "de671a18d7e64a725a182bb72b61b33c5abd1a37"
+verdict = "not-applicable"
+reason = "Documentation only: docs(display): track guarded hardware probe"
+
+[[commit]]
+sha = "09a83f1bc45fe40f84e9bd688dec1bc2965605e9"
+verdict = "not-applicable"
+reason = "Documentation only: docs(display): record read-only counter guards"
+
+[[commit]]
+sha = "fcc998f009867f248551d7c5faa9f71171059645"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(display): observe guarded panel counters. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "4f1752f46760cfb964a777a053d907dd395b7934"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): align frontend status with hardware"
+
+[[commit]]
+sha = "6d0bada0c9f8a550635c67722aab2be11ef7a6a4"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record verified once policy repair"
+
+[[commit]]
+sha = "aef98f8221bca9de41ded625f38dbd795bd24b7e"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record once policy repair build"
+
+[[commit]]
+sha = "e5875fb949ee41953d9a9715370f12dd440380fd"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record dispatch generation root cause"
+
+[[commit]]
+sha = "044f0dd31133be5c15e498745f3008f2a59b619e"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): trust dispatch once completion contract. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "9515106665965903511341b2ae1848d2a1f0c376"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record RGB probe build verification"
+
+[[commit]]
+sha = "a1b999f6b158265d2ab81b5b6e205eb9b5dec7fd"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): describe bounded RGB observations"
+
+[[commit]]
+sha = "69571c30756e2bf14ae4be2734c34e1ce256629c"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): observe completed RGB frame cadence. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "c8cfc14a8447671ccc17ddbf89c491d67f941d66"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record unchanged visible cadence"
+
+[[commit]]
+sha = "414ccbaba354056a2f5c35271c08f2381db746e0"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): expose native client timing evidence. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "1710b3c434f63742c5ceccc69cd5bf589acd4b63"
+verdict = "not-applicable"
+reason = "Documentation only: merge: carry the verified GPU deployment and performance work"
+
+[[commit]]
+sha = "b57630a78ee62130e68b4a37766de1b7fa99e130"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record fragmented cache batch proof"
+
+[[commit]]
+sha = "edd5e601a7da6cf2eef4ac5495ae7739d0cd6106"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: perf(gpu): batch cache maintenance across spans. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "fb26fcd65dc0dabc90229d7317ccb2fd8db237c3"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): preserve read-only Data diagnostics. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "c80b157ede84bac4f465fbd50766f53809fbfe16"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record deployment repair criteria"
+
+[[commit]]
+sha = "bd5b50f597fc21fd6d7949ef2aaa2c103d6b7568"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): deploy with mapped scratch and real dirs. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "b57630a78ee62130e68b4a37766de1b7fa99e130"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record fragmented cache batch proof"
+
+[[commit]]
+sha = "edd5e601a7da6cf2eef4ac5495ae7739d0cd6106"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: perf(gpu): batch cache maintenance across spans. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "fb26fcd65dc0dabc90229d7317ccb2fd8db237c3"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): preserve read-only Data diagnostics. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"
+
+[[commit]]
+sha = "c80b157ede84bac4f465fbd50766f53809fbfe16"
+verdict = "not-applicable"
+reason = "Documentation only: docs(gpu): record deployment repair criteria"
+
+[[commit]]
+sha = "bd5b50f597fc21fd6d7949ef2aaa2c103d6b7568"
+verdict = "deferred"
+reason = "Code on a touch/GPU/display line: fix(gpu): deploy with mapped scratch and real dirs. Re-judge once the touch and GPU candidates are through the eight steps."
+review_after = "2026-11-21"

@@ -1,0 +1,578 @@
+[[entry]]
+sha = "bf487cc"
+tag = "snap-r177"
+kernel_sha256 = "1d70ee524188f9301fb68344b4efdfde80b7ba82afa1e344af7ed292c4b925d0"
+state = "build-only"
+note = "fix(gpu): keep the addon patch out of the series until its hunk is re-anchored —— 未上机；GPU addon 补丁已移出序列"
+
+[[entry]]
+sha = "29827f5"
+tag = "boot-proven-20261111"
+kernel_sha256 = "ce97b50aad24c63030921c093e530cc537cf323892fc55c0218c21e6539ea09d"
+image = "E:/k60-work/usb-a-stage/out/keep-a6165f2404568c1d.img"
+image_sha256 = "a6165f2404568c1d"
+console = "E:/k60-work/evidence/usblog-20261113-keepctrl/console.log (3307 lines, SpringBoard 133); also usblog-20261112-204720 (2654 lines, SpringBoard 129)"
+state = "booted"
+note = "最后一次确认能进 SpringBoard 的构建：2026-11-11 23:32 的 keep 镜像；此后到 13ac2b5 之间的补丁改动会让 launchd 在 KX 阶段 SIGSEGV（P-179）；根因已定位为 0340 内嵌 libpong-ui.dylib 更换（P-180），当前分支已回退该 blob"
+
+[entry.blob_sha256]
+"patches/xnu/0340-k60-uilib-deploy.patch" = "72371a041569b55d0441bef4b0f944121fbbeca8b409d4e296ae992cfe4a962f"
+"patches/xnu/0391-k60-embedded-init.patch" = "b5a364232ce685a277867b2e67c90a8e14abe497943ac7653cdbe973c1718462"
+
+[[entry]]
+sha = "683e746"
+kernel_sha256 = "unknown-see-console"
+image = "E:/k60-work/usb-a-stage/out/boot-curfix.img"
+image_sha256 = "074b8b502ccbe5e936d623ee7cedfb210b6d8a2b688a2d0ae62dc8e385d182c9"
+console = "E:/k60-work/evidence/usblog-20261113-curfix/console.log (3360 lines, SpringBoard 133, no initproc panic)"
+state = "build-only"
+note = "作废：当时那次启动用的仍是 16:43 的 allold 内核（P-181），不能证明这个提交构建的镜像可启动；真正的双启动证据记在 532a3d3 那条"
+
+[entry.blob_sha256]
+"patches/xnu/0340-k60-uilib-deploy.patch" = "72371a041569b55d0441bef4b0f944121fbbeca8b409d4e296ae992cfe4a962f"
+"patches/xnu/0391-k60-embedded-init.patch" = "accaab23221b52318f130708de961bff42a496c5605a6daacbe0e2e81c89371d"
+"patches/xnu/0401-k60-embedded-init.patch" = "4327b48e26f7ff5e8aa425a61a9f5769062b582febfa38932af427a59c2c0476"
+
+[[entry]]
+sha = "532a3d3"
+kernel_sha256 = "6eca5da0fefedd5a5223fdef0fb624a6b4a5ab39292cd242492f9abeab391f14"
+image = "E:/k60-work/usb-a-stage/out/boot-fixinit2.img"
+image_sha256 = "2926b334bf1f2f982d512b86e831870c84eb7eb24daac34e1d65a1343a09921d"
+console = "E:/k60-work/evidence/usblog-20261113-fixinit2d/console.log (3191 lines, SpringBoard 133, captured-budget-complete true); E:/k60-work/evidence/usblog-20261113-fixinit2e/console.log (3296 lines, SpringBoard 129, captured-budget-complete true); 中间夹一次 keep 归一 usblog-20261113-normalize4 (3448 lines, SpringBoard 129)"
+state = "booted"
+note = "2026-11-13 双启动通过：0616 把旧 34,904 字节 init 助手写回 /private/var/pong/init（日志 K60INIT legacy bytes=34904 resid=0 error=0），launchd 不再 SIGSEGV。此后的 09f8505/312087b/532a3d3 只动构建工具与采集判定，不进镜像。"
+
+[entry.blob_sha256]
+"patches/xnu/0340-k60-uilib-deploy.patch" = "72371a041569b55d0441bef4b0f944121fbbeca8b409d4e296ae992cfe4a962f"
+"patches/xnu/0391-k60-embedded-init.patch" = "accaab23221b52318f130708de961bff42a496c5605a6daacbe0e2e81c89371d"
+"patches/xnu/0401-k60-embedded-init.patch" = "4327b48e26f7ff5e8aa425a61a9f5769062b582febfa38932af427a59c2c0476"
+
+[[entry]]
+sha = "b5f9973"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "只改构建工具（scripts/build-strict.sh 改成先跑八步门禁、manifest 记 gates、新增 scripts/tests/test-build-strict-gates.py）与 docs/engineering/TOOLBOX.md；不进镜像，产物与 532a3d3 相同，故不重复上机。此条存在是因为该提交碰了 scripts/build- 前缀（铁则 9），不是因为它改变了可启动产物。"
+
+[[entry]]
+sha = "3d1fff3"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "只改构建工具（scripts/build-strict.sh 的 manifest 改从 payload 镜像读回 ADT 与 args）；不进镜像，产物与 b5f9973 相同，故不重复上机。登记原因是该提交碰了 scripts/build- 前缀（铁则 9）。"
+
+[[entry]]
+sha = "96d2515"
+tag = "boot-proven-20261113"
+tag_commit = "96d2515709cffcdeeff9a46f4555a39b2bfb8ad6"
+tag_pushed = "2026-11-13 push -f origin boot-proven-20261113 reported 6f93e8f...8050035"
+kernel_sha256 = "0b660f498021b097eb28c4055c95d6337e8591cd363b8cd92a7108697c390ed7"
+image = "E:/k60-work/artifacts/base-20261113f/boot.img"
+image_sha256 = "fe8b12c90b145fca664086c578b8b482fe6bf69de361d2ea8260858c8f30d945"
+console = "E:/k60-work/evidence/usblog-20261113-basef2/console.log (3327 lines, SpringBoard 129, captured-budget-complete true); E:/k60-work/evidence/usblog-20261113-basef4/console.log (3351 lines, SpringBoard 129, captured-budget-complete true); keep 归一 E:/k60-work/evidence/usblog-20261113-norm5/console.log (3460 lines, SpringBoard 133)"
+state = "booted"
+note = "2026-11-13 22:04/22:08 strict 构建 base-20261113f 双启动通过（scripts/build-strict.sh，八步门禁 30 项通过、verify-boot-image OK、manifest 记录 payload_args 与从 payload 读回的 ADT 550f472f）。日志证据：K60INIT legacy bytes=34904 resid=0 error=0，K60LC len=10294，无 initproc exited、无 K60PANIC: ring kept。此条取代 532a3d3：那个 kernel 由 194,147 字节的 0616 编出，而 312087b 改了同一补丁的 printf 文案（219 字节），本次是新产物自己的上机证明。"
+
+[entry.blob_sha256]
+"patches/xnu/0340-k60-uilib-deploy.patch" = "72371a041569b55d0441bef4b0f944121fbbeca8b409d4e296ae992cfe4a962f"
+"patches/xnu/0391-k60-embedded-init.patch" = "accaab23221b52318f130708de961bff42a496c5605a6daacbe0e2e81c89371d"
+"patches/xnu/0401-k60-embedded-init.patch" = "4327b48e26f7ff5e8aa425a61a9f5769062b582febfa38932af427a59c2c0476"
+
+[[entry]]
+sha = "0143b46"
+kernel_sha256 = "c78a5cc93c3ec6e24de34a4a31e1b7639607fb45c2b024cb78b32753b8451b09"
+image = "E:/k60-work/artifacts/touch-20261114a/boot.img"
+image_sha256 = "0b2003f45603449b28194e29def3302d84f1de508895581c0cd0417dcf9d88e9"
+console = "E:/k60-work/evidence/usblog-20261114-150931/console.log (3870 lines, SpringBoard 254, captured-budget-complete true, panicMarker null, resetMarker null)"
+state = "booted"
+note = "2026-11-14 15:09 触摸真机通过：goodix COORD-ON ack=80 之后出现 8 条真实触点与 4 条 HID 派发（type=1/3），日志无 panic、无 initproc exited、无 K60PANIC: ring kept、K60RAIL 0（rail 探针默认关闭）。真因是配置完成后只发了 0x90/0x00 关闭 raw 帧，从未发 0x91/0x01 打开坐标上报。此镜像同时带 GPU addon（metal plugin 51,278,451 B）与 iOS buttons 节点。0143b46 之后的提交只改文档、门禁与测试脚本，内核输入逐字节不变，故本条目覆盖分支顶端。"
+
+[entry.blob_sha256]
+"patches/xnu/0340-k60-uilib-deploy.patch" = "72371a041569b55d0441bef4b0f944121fbbeca8b409d4e296ae992cfe4a962f"
+"patches/xnu/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-pong-touch-console.patch" = "46859581bd63d3dfebd85fedbb59416ab8620b99709dfe953b57dd85e4932143"
+"patches/xnu/0610-k60-metal-plugin-deploy.patch" = "76ea30e5019eed68e7cf6dafe8d8fbacabeba19f783df2e13dd756bce28dfae4"
+
+[[entry]]
+sha = "3c69c80"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "把 [payload.adt] owned_memory_size 从 0x130000000 降到 0x120000000（wifi 线 §5.16 预算：65.9 MB 内核 + 51,278,451 B Metal 插件在 4.75 GiB 窗口只剩约 16 MiB，MHI 还要 DMA arena）。代价是 XNU 少 256 MiB；固件实测 arena [0x900000000,0xa40000000) 仍包住新窗口。登记原因是该提交碰了 board.toml（铁则 9）。欠账：还没有在这个窗口上启动过的镜像，gpu-20261114r 起才有。"
+
+[[entry]]
+sha = "92c9251"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "修 scripts/gen-k60-metal-blob.py 的 k60_metal_blob_len：原来只加 body 原始大小，漏掉 .p2align 3 的填充，于是最后一项 PongAdrenoMetal.publish 的 offset 越出容器长度，真机报 K60METAL entry 5 body out of range / deploy files=5/6 error=22（P-196）。改为用同一个 cursor 算长度，并新增 scripts/check-metal-blob.py 门禁与 8 例测试。登记原因是该提交碰了 scripts/build- 与 patches 相邻的生成链（铁则 9）。欠账：修好后的镜像尚未上机，判据是 K60METAL deploy files=6/6 且不再出现 software-only platform。"
+
+[[entry]]
+sha = "f02acff"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "修 scripts/build-strict.sh 的两处门禁死锁：一是 ROOT 从未定义，set -u 下每次 strict build 写完 boot.img 后都以 ROOT unbound variable 退出，好镜像被报成失败构建，改为 METAL_BLOB 变量；二是 P-194 的 newest_manifest 在首构建时无清单可比，改为 skip，既不算通过也不算失败。登记原因是该提交碰了 scripts/build-strict.sh，铁则 9。欠账：无，门禁本身不进镜像内容。"
+
+[[entry]]
+sha = "277e09e"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "bt 线 S4a 的 addon 通道：scripts/make-bt-firmware-addon.py 打 NGPUADD2 容器，内核没链 zlib 所以记录不压缩；build-strict.sh 增加 --gpu-addon 转给 payload 步骤并把 sha256 与大小记进 manifest；.gitignore 只保留 firmware/bluetooth/manifest.json。登记原因是该提交碰了 scripts/build-strict.sh，铁则 9。欠账：bt-s4a-20261114f 上机，判据 addon loaded bytes records 1027584 106。"
+
+[[entry]]
+sha = "8dcbbfa"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "P-202：修两处构建/门禁 bug。一是 build-strict.sh 在 .config 缺失时用 sed 读两个 CONFIG_* 会得到空串，GPU_ADDON 与 BATTERY_ON 双双静默关掉，而脚本头部承诺 no silent fallbacks——现在缺 .config 直接 die 并打印生成命令（守卫放在八步门禁之后，不改变 gate 先跑的契约）。二是 check-kernel-archives.py 的 find_kernel 原来按路径排序取第一个，会把上次构建留下的旧 kernel.macho 当成这次的，于是 P-190 报真实内核里存在的符号缺失；现在按 mtime 取最新，多于一个时提示用 --kernel 明确。登记原因是该提交碰了 scripts/build-strict.sh，铁则 9。欠账：无，两处都是门禁/构建脚本自身逻辑，不改变内核或镜像内容；下一次 strict 构建会自然带上它。"
+
+[[entry]]
+sha = "9a2a74f"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "取 yibiya 的 fcc998f0 面板节拍打点：PongDsiPanel.cpp/.h 与 PongAdrenoScanout.cpp 三个文件是本轮 77 个新提交里唯一 ours_only=0 的（逐字节取，14,936 / 1,093 / 9,630 B），新增 pong_panel_sample() 由 PongAdrenoScanout.cpp:171 每帧调用。顺带把新 boot-arg gprobe 写进 BOOT-ARGS.md 与 check-image-args.py 的 ALLOWED_ADDITIONS（hard-8/P-156），并把 27 个提交按文件级审阅结果记进 UPSTREAM-TRIAGE.toml（5 纯文档不适用 / 22 暂缓带测得原因 / 3 个新分支登记水位）。登记原因是该提交改了 drivers/ 下会进镜像的文件，铁则 9。欠账：该镜像尚未上机，判据是 gprobe=1 时出现 K60 CADENCE 行、gprobe 缺省时一行都不出现，且面板仍是 120 Hz。"
+
+[[entry]]
+sha = "3ea8d71"
+kernel_sha256 = "a07e9565f039f2cbc1a48dc01a07d838a4ac57bea78ee5ad9f57fbe7afcd83e3"
+image = "E:/k60-work/artifacts/seed-20261115a/boot.img"
+image_sha256 = "1fc1169eb48e546c520e6ccdcaddf67c53d23bff6a94731a5c57504d1e5c5467"
+console = "E:/k60-work/evidence/usblog-20261115-155741/console.log (247731 bytes, SpringBoard 183, no panic, no 'no platform identity')"
+state = "booted"
+note = "平台身份种子：board.toml 的 [payload.\"adt\"] 加 \"unique_chip_id\" = \"required\"，build-strict.sh 默认 UNIXNU_UNIQUE_CHIP_ID=4B36305400000001 并转发 --unique-chip-id 给 build payload。原因：devicetree.py:312-317 只在拿到种子时才发 /chosen/unique-chip-id + /chosen/chip-id，而实测 usblog-20261115-140927 的 bt 正向镜像打了 \"K60 BT: no platform identity (-2); bluetooth not published\"，bluetoothd 因无 MAC 不起。登记原因是该提交碰了 board.toml 与 scripts/build-strict.sh，铁则 9。欠账：带种子的镜像尚未上机，判据是 K60 BT 不再出现 -2 且出现 published local address。种子变更会改 BT MAC，只能在这里动一次。"
+
+[[entry]]
+sha = "ad38ca2"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "P-205：README 门禁化。新增 scripts/check-readme.py（双语互链、日期不早于 STATUS、★N/P-M 范围等于真实最大标题号、门禁表与 build-strict.sh 标记区内嵌门禁同名同集）+ scripts/tests/test-check-readme.py（8 例），build-strict.sh 只加两对 # --- gate-table:BEGIN/END --- 注释标记（不改变任何构建行为），render-eight-step-table.py 的 UNTRACKED 表把 USB 改 device-verified 并补 thermal 行，README/README_EN/AGENTS/HARD-RULES(★36 第 7 条)/PITFALLS(P-205)/RULES.toml/STATUS 同步更新。登记原因是该提交碰了 scripts/build-strict.sh，铁则 9。欠账：无，全部是注释/文档/校验脚本层改动，不改变内核与镜像内容。"
+
+[[entry]]
+sha = "fd6adeb"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "合并 feat/charger（08b08fd，11 提交 no-ff）。内容：EIGHT-STEPS.toml 新增 [hardware.charger]（①-⑦ done、⑧ 未上机）、build-k60-physical-battery.py 产出 MEASURED_NOTIFY_REPLY=(1,16)（K60Battmgr.h 契约注释同步）、docs/research/charger/ 六篇研究、scripts/tests/test-k60-charger-subscription.c（30 断言）。登记原因：build-k60-physical-battery.py 参与构建电池归档（PLATFORM_ARCHIVES），产物常量从 0 变成 (1,16)，会改变内核镜像字节，铁则 9。欠账：充电 ⑧ 上机排在 ADSP PAS1 落地之后（真实电量计读数与 Android 侧对比），届时按八步流程执行并另行登记。检查路径：scripts/tests/test-k60-charger-subscription.c TESTS OK 30；check-readme（含八步表对账）/check-docs/render --check 全绿。"
+
+[[entry]]
+sha = "4f56970"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "合并 feat/judge-tools（rebase 到 9fec9a5 后 no-ff，17 提交）。内容：scripts/judge-z0.sh、scripts/judge-wifi-boot.py、scripts/tests/test-judge-wifi-boot.py（11 例）、scripts/tests/test-check-arg.py（14 例）、docs/wifi 判决账本修正（P-201 口径）与 docs/research 两篇 file:line 追溯。登记原因：新增 scripts/ 文件，铁则 9。欠账：无，不改变内核与镜像内容，仅新增判定工具与文档。"
+
+[[entry]]
+sha = "996aac6"
+kernel_sha256 = "402f8cb1be7a1d5b10b4317667008bbe29c3893572cf05d0b0684e1cc1e9e5e3"
+state = "booted"
+note = "合并 feat/adsp-carrier（27 提交 no-ff）。内容：ADSP 固件载体（12B 头 + 24B 顺序记录 + NUL 名的 26 记录容器，raw 23,505,092 B / container 23,506,184 B，sha256 663369461a9def3105884b34a574c119aaa2b95111c185a6f12de34158bcd319）经 0620 补丁 + osfmk/arm64/k60_adsp_blob.s 内嵌内核；build-strict.sh --adsp-blob 生成/校验/输入 pin/manifest 键；K60AdspImageReader（宿主 5 变体）、K60AdspOwner 五阶段 77 场景、K60HandoffPublish/Runtime、0619 fail-closed publisher（IOKitBSDInit + kern_exec startup claim）、Option E 把 K60AdspBoot.c 并入 0613 pong_adsp_boot.c、bootstrap 链接 force_load 电池归档、pong_handoff_publish 参数白名单。上机证据：adsp-20261115c（kernel 402f8cb1… 128,991,232 B、boot.img 76db5e8e…）真机 E:\\k60-work\\evidence\\usblog-20261115-213413 —— 214,232 B / SpringBoard 128 行 / panic 0 / getBytes 0，干净进桌面；发布器按设计休眠（该图 args 无 pong_handoff_publish=1）。功能验证由 adsp-20261115d（30 args/598 B 含 pong_handoff_publish=1，boot.img e67cc21d…）承担，待上机。"
+
+[[entry]]
+sha = "f760086"
+kernel_sha256 = "unknown-unchanged-image"
+state = "build-only"
+note = "补 0620 的必然缺陷：files.arm64 无条件登记 osfmk/arm64/k60_adsp_blob.s，但无 --adsp-blob 的构建从不生成该文件 → 内核 make 会因缺源失败（合并后每个不带载体的线都会踩）。修法：无载体时写一字节桩 + len=0，K60AdspImageReader 把 len==0 映射为 K60AdspReaderMissing 并回落 legacy reader。登记原因：改 build-xnu-4k-baseline.sh，会改变无载体内核的字节，铁则 9。欠账：桩路径的首次上机（baseline-20261115a 构建中，出图后按队列飞）。"
+
+[[entry]]
+sha = "db9ebf9"
+state = "build-only"
+date = "2026-11-15"
+note = "P-208: -DXNU_K60_PHYSICAL_BATTERY now reaches every translation unit. Kernel bytes change because the IOKitBSDInit block is no longer compiled away, so the boot evidence for 996aac6 does not carry over; the first boot that prints K60Handoff settles it."
+
+[[entry]]
+sha = "75677e7"
+kernel_sha256 = "11dd70a4e467d36936a9e06ba2dbaf01bdaa03b5558ee5e15371eb99fe958efa"
+state = "booted"
+date = "2026-11-15"
+note = "P-211: record-boot.py 现在优先读镜像自己的 build-manifest.json 的 series 指纹，而不是登记那一刻仓库里的 patches/xnu/series；ledger 行新增 series-count / series-source / repo-series 三个字段。上机证据：baseline-20261115d（series 226 / frozen 1b9f9f51… / kernel 11dd70a4… 105,508,864 B / boot.img 5e32d412…）真机 E:\\k60-work\\evidence\\usblog-20261115-234111 —— console 2,548 行 / 204,118 B、SpringBoard 132 行、panic 标记 0、:482 K60DATA mounted ro=0 fstype=apfs、:973 Early boot complete、supervisor rc=0。结论：main（含 P-210 数据卷身份门禁与 P-211 记账修复）可启动。"
+
+[[entry]]
+sha = "8e041b6"
+state = "build-only"
+note = "P-214: one implementation and one namespace for the series fingerprint. The change touches scripts/build-strict.sh, which iron rule 9 counts as an image-affecting path, but no kernel input changed -- series, patches, board.toml and dts are untouched. The manifest gained a namespace field and the fingerprint gained a single implementation. The last on-device boot evidence is still baseline-20261115d (75677e7, usblog-20261115-234111, SpringBoard 132); the next strict build produces a namespaced manifest and that image should be flown once to close the loop."
+
+[[entry]]
+sha = "0aaee66"
+state = "booted"
+kernel_sha256 = "3c2991f0c8ec5ef32942315c861d9760903ca9864bc074f33a7ffad9bc1a81d1"
+note = "P-215: the Apps SMMU lease lock is allocated on first use. patches/wifi/0012 moves the IOLockAlloc into pong_smmu_lease_lock(), so NativeUfs can take the lease in hostBringUp() before ArmDTPlatform ever calls pong_wifi_start_optional(). On-device proof is wifi-20261116c3 (boot.img 5a19e110..., kernel 117,325,824 B, real PWF2 container): evidence usblog-20261116-015128, SpringBoard 132, K60DATA mounted, panic 0. That image was built on feat/wifi-bringup with the same patch bytes; this commit is where main carries the fix."
+
+[[entry]]
+sha = "3ef02b8"
+state = "booted"
+kernel_sha256 = "11dd70a4e467d36936a9e06ba2dbaf01bdaa03b5558ee5e15371eb99fe958efa"
+image = "E:/k60-work/artifacts/fdtest-20261116b/boot.img"
+image_sha256 = "55d066f538a10ca82f339babae69f6daa988a0583f823887c5e2d4001a8b7503"
+console = "E:/k60-work/evidence/usblog-20261116-034848/console.log (3440 lines, SpringBoard 132)"
+note = "P-217：固件构建改从仓库记录的 Mu_Basecore pin 6f805f2 + 五个 [firmware].patches 施加，不再依赖只存在于本机的 3d2a9fa。用这个 pin+五补丁 重建的卷（sha256 b20a2c5c3df30c2461459a32b1f459eb55f75549b15090f679dc0159440af2ff，3,145,728 B）换进 baseline-20261115d 的 payload 上机：3440 行 / 231,570 B / SpringBoard 132 / Early boot complete 1 次 / K60DATA mounted 1 次 / panic 0 / menu: 与 no boot entry 0 次。⇒ 干净 clone 能构建出可启动的固件卷。"
+
+[[entry]]
+sha = "d399669"
+state = "build-only"
+note = "合入 feat/adsp-handoff-owner 的 PAS1 platform provider（K60AdspPlatform.c/.h + K60AdspPlatformNative.cpp，21 回调；K60HandoffRuntime.cpp:47 首次 acquire 前安装；归档编译表加这两个文件）。改了电池归档的内容，内核字节会变。欠账：native 仍缺板级 ownership/resources/stopped 服务，available=0 继续拒绝 SMC/SMEM/TCSR，需 adsp 线补齐后再构建上机（判据 K60Handoff: published authenticated PAS1 epoch=N bytes=104 flags=15）。"
+
+[[entry]]
+sha = "caad898"
+state = "build-only"
+note = "P-219/P-220。P-219 把 osfmk/arm/io_map.c 的 IO_MAP_SIZE 从 8 MiB 提到 32 MiB：全内核共享这一个 IO 子图，K60 各驱动实测已占 7.23 MiB，蓝牙阶梯再要 1 MiB TLMM 窗口就会在 k60_bt_power_on() 里 kmem_alloc(io_submap, ..., KMA_NOFAIL) panic，现象是控制台起来前的 0 字节日志（bt-d4-late 铁证 usblog-20261116-055237:486）。P-220 修 check-build-applied.py 的 fallback：补丁名集合不同的存根属于别的分支，必须 skip 而不是判红。改了 patches/xnu/series 与内核字节，欠账：需要用这一版重建 bt-d5（全量 0005 + pong_bt_late=1）上机确认不再 panic。"
+
+[[entry]]
+sha = "b48613d"
+state = "booted"
+kernel_sha256 = "7402a7c8353477bb3223f4c98162257139176e1459988e9c20169d80fe1518db"
+image = "baseline-20261116a"
+image_sha256 = "f32458c4c356fa734e6987917281bf5b4ae9631460864476d06019457eb1ef35"
+series_count = 227
+series_sha256 = "59d8037521a5b07b"
+console = "E:/k60-work/evidence/usblog-20261116-073639/console.log"
+note = """main with P-219 (32 MiB io_submap) and P-220 (stamp selection). 3,061 lines /
+214,218 B, SpringBoard 132, `K60DATA mounted` 1, `Early boot complete` 1, no
+panic markers. The same series is what bt-d5-iomap proved lets the bluetooth
+ladder reach the QCA controller, so this entry also carries that evidence.
+"""
+
+[[entry]]
+sha = "b872596"
+state = "build-only"
+note = """上游跟进（09:00 定时任务）取进的八个文件，全部来自对水位 d855ce2d4 的三方合并，
+零冲突标记。真正进内核的是三个：NativeAdrenoCpu.cpp / NativeAdrenoMemory.cpp /
+NativeAdrenoMemory.h 链进 libPongAdrenoPlatform.a（build-xnu-4k-baseline.sh 以
+-force_load 挂进内核），带来 64 页批量的 cache maintenance 接口
+NativeAdrenoMaintainPhysicalPageBatch()，替掉单页的 NativeAdrenoMaintainPhysicalPages()；
+全树已无悬挂调用（调用点全在提交内）。PongAdrenoPlatform.cpp 与
+build-xnu-4k-baseline.sh 两个冲突都取我们的（P-164 的 banner 语义、P-181 的
+host-cc/conf-files hook）。另外五个文件（PongMetalPlugin.mm + 三个 header +
+userland/touch.c）不进内核镜像：plugin 走预编译 macOS bundle，touch.c 走
+libpong-ui.dylib。欠账：内核字节变了，需要用这一版上机确认 GPU 路径不回归
+（判据：SpringBoard ≥ 100、PONG METAL 行仍在、无 panic 标记）。
+"""
+
+[[entry]]
+sha = "6c97bc7"
+state = "build-only"
+note = "P-224: freeze() no longer hashes scripts/__pycache__/*.pyc. Touches scripts/build-strict.sh, which is in the frozen input list, so iron-9 wants it registered. The build outcome is unchanged for a tree that does not rewrite bytecode; the next full build proves it."
+
+[[entry]]
+sha = "cb33248"
+state = "build-only"
+note = "P-225: board_dir() now ranks candidates by whether the .config names CONFIG_XNU_GPU_ADDON / CONFIG_XNU_K60_PHYSICAL_BATTERY. On every tree present today it resolves to the same directory the hardcoded path used (out-wifi -> mondrian/, which is what the wifi builds already wrote), so no build output changes; the next full build confirms it."
+
+[[entry]]
+sha = "1bfbe26"
+state = "build-only"
+note = "build-strict now forwards K60_MODEM_CARRIER and counts the streams back out of the finished payload against modem-table.txt. Touches scripts/build-strict.sh, which iron-9 counts as a risky path, so it is registered here. The carrier path is off unless the variable is set, so an ordinary build is unchanged; the modem-20261116a build proves the new branch."
+
+[[entry]]
+sha = "17190e6"
+state = "build-only"
+note = "build-strict no longer writes a manufactured value into the receipt when an option is off: kernel_args_requested serialises the real KARGS array ([] instead of [\"\"]) and adsp_blob_path stays empty instead of pointing at the filesystem root. Touches scripts/build-strict.sh, so iron-9 wants it registered. Only the receipt text changes; kernel, payload and boot image are byte-identical for any given set of options. The next build writes the first honest receipt."
+
+[[entry]]
+sha = "0589a33a"
+state = "build-only"
+note = "fix(xnu): the open trace no longer dereferences a recycled namei pointer; a rebuild plus a boot is needed before the scanout experiment can be judged"
+
+[[entry]]
+sha = "c4461f9"
+state = "build-only"
+note = """adsp-20261116a 的登记：feat/adsp-handoff-owner 把 ADSP 供电轨账本带进内核
+（drivers/PongPower/K60AdspBoard.{c,h} 新增、K60PmicRail.{c,h} 加账本、
+K60HandoffRuntime.cpp 接线、patches/xnu/0613-k60-adsp-pas.patch 重生成使内核跑仓库
+那版 rail 驱动并带上 P-191 的 NoLevel 修复）。sha 是 merge origin/main 8b57690 之后的
+分支尖端；紧随其后的登记提交只动这个文件，按 RISKY 前缀规则免登记。未上机：判据是
+pong_handoff_publish=1 pong_rail_probe=1 下的六行成功链，缺 'K60ADSP: rails inherited'
+就说明账本没被填上，不是构建问题。"""
+
+
+[[entry]]
+sha = "ca916428"
+state = "build-only"
+date = "2026-11-20"
+note = """main 的默认 OS profile 从 iOS 16.6.1 换成 iOS 27.0.1（用户决定：16 线归档，
+本分支做 27）。改动只有 board.toml 的 [board] os_profile 一行 + 注释重写，
+因为 [os_overrides."ios-27.0.1-24A446"] 早已完整；16.6.1 板仍可用
+--os ipados-16.6.1-20G81 构建，两侧等价性由 scripts/tests/test-board-profiles.py
+逐键证明（27：mondrian_ios27_defconfig / 无 PongUfs / 7 args / chip_id 8140；
+16.6.1：mondrian_defconfig / 有 PongUfs / 30 args / chip_id 8015）。
+为什么是 build-only：27 stage-0 按设计停在 bsd_init，没有根卷也没有面板，它现在
+还不可启动，这是要打通的目标而不是已经打通的成果。16.6.1 侧的上机证据不随本提交
+失效（内核输入逐字节未变），最近一条见 b48613d（baseline-20261116a）。
+同一轮还改了两处规则文本：AGENTS.md 铁则 9 恢复「上机由 Lead 独占调度，其它 agent
+不得私自 boot」并写明 Lead 每次 boot 不必事先征求同意（用户 2026-11-20）；RULES.toml
+的 iron-9 statement 从「只放可启动基线」改成「只放已登记的基线（booted / build-only
+两态）」。欠账：这一版还没有构建过，下一次 strict 构建（默认 profile 即 27）是它的
+首次产物检验；27 的首次上机判据见 docs/engineering/IOS27.md 的 F2 阶段门。
+"""
+
+
+[[entry]]
+sha = "3cc8cbc9"
+state = "build-only"
+date = "2026-11-20"
+note = """一个仓库同时承载两条线的内核构建器（scripts/build-xnu-4k-baseline.sh 按
+board.toml 的 [board] os_profile dispatch 到 scripts/build-xnu-generic.sh）。
+为什么必须动构建路径：装配树把框架、SoC、本仓依次覆盖，本仓同名文件会顶掉框架的
+通用构建器；只留 Pong 构建器则 27 树在 `make installhdrs` 报
+`Unsupported CURRENT_MACHINE_CONFIG PONG`（12377 的 pexpert/pexpert/arm64 无 PONG.h，
+CI run 44591014076 的真错行），只留通用构建器则 16.6.1 线丢掉 MACHINE_CONFIGS=PONG、
+Sleep/wifi/thermal 三个钩子与全部 K60 归档。
+为什么是 build-only：①27 stage-0 按设计停在 bsd_init，这一版是它的首次产物检验而不是
+可启动成果；②16.6.1 线没有被重新构建，dispatch 只在该 profile 下让原构建器继续跑，
+它的内核输入逐字节未变，仍然引用 b48613d（baseline-20261116a）的上机证据；③通用构建器
+是框架 4eaf2b9d 的逐字副本，不带任何 K60 符号，因此它进镜像的部分就是框架原物。
+同一链上的另外两个提交不登记：e162e0dd 只改 bt 的宿主测试与夹具、72e5edec 只改门禁
+正则，两者都不进镜像。
+"""
+
+
+[[entry]]
+sha = "6aee6606"
+state = "build-only"
+date = "2026-11-20"
+note = """删掉 patches/unixnu-core/ios27-spi-availability.patch。它把
+-D__SPI_AVAILABLE(...)= 插进 prepare-xnu.py 的编译器参数列表，而
+patches/unixnu-core/linux-arm64e-target.patch 改写的正是同一段文本，
+两条补丁谁先应用都让另一条 does not apply。留着就是一条永远打不上、
+却仍在 apply-core-patches.sh 的 glob 里的补丁（P-155 那一族）。
+替代做法在 scripts/fix-fakeroot-availability.py：fakeroot 是构建产物，
+在产生它的地方补 __SPI_AVAILABLE/__SPI_DEPRECATED 的空定义，不与任何
+框架补丁抢文本。删除本身不改镜像内容（该补丁从未成功应用过），
+登记是为满足「改了会进镜像的路径必须落账」。
+"""
+
+
+[[entry]]
+sha = "ca58e28a"
+state = "build-only"
+date = "2026-11-20"
+note = """27 构建在 defconfig 之后、build kernel 之前修 fakeroot 的
+Availability.h（scripts/fix-fakeroot-availability.py，--check 退出码 0/1/2）。
+为什么必须有：libsyscall/wrappers/gethostuuid.h:41 调 __SPI_AVAILABLE，未定义
+时展开成「声明符后面跟括号」，是语法错而不是「没有属性」，prepare-xnu.py 的
+libs 阶段直接死。为什么修产物而不是打补丁：同一段参数列表已被
+linux-arm64e-target.patch 改写，两条补丁不能共存（见 6aee6606）。
+本次尚未构建成功过：上一轮被合规注册表挡住，这一轮是首次用它跑 F1。
+"""
+
+
+[[entry]]
+sha = "723caf19"
+state = "build-only"
+date = "2026-11-20"
+note = """把 __SPI_AVAILABLE 的定义放进 27 树自己（patches/xnu-12377/0530 → 
+EXTERNAL_HEADERS/Availability.h），而不是补 fakeroot。原因是实测量出来的：
+prepare-xnu.py 每次运行都从 EXTERNAL_HEADERS 重新拷贝 Availability*.h 到
+fakeroot，所以 ca58e28a 那种「修产物」的写法在 libs 之前就被覆盖——同一处
+gethostuuid.h:41 继续报语法错。同一次提交删掉了那个 helper 与它的调用，
+避免同时存在两个只有其中一个生效的机制（P-251 形状）。
+验证：xnu ac9718f 的 scratch 副本上 git apply --check OK；
+InstrProfiling.c 以 arm64e-apple-ios27.0 -mkernel -fsyntax-only 通过。
+尚未出图：这一版是首次带它跑 F1。
+"""
+
+
+[[entry]]
+sha = "bb3c609e"
+state = "build-only"
+date = "2026-11-20"
+note = """27 profile 的内核档案里加了一条 build-k60-platform-archives.py，并用它
+编出 libArmDTPlatform.a 与 libArmCpu.a。原因是实测出来的：框架 components.toml
+里 ArmDTPlatform / ArmCpu 的 build = None，所以 [kernel].archives 里那两个
+component: 条目在通用构建器下是空操作，而 build-fileset-release-reference.py
+随后要读 tree/build/armdt-platform/libArmDTPlatform.a —— 16.6.1 线之所以没这个
+坑，是它自己的构建脚本先跑了两条 vendor 配方。
+同一次提交把那个脚本参数化（--tree/--driver/--fakeroot/--triple/--darwin/
+--version 全部可传，默认从 UNIXNU_SDKROOT/DARWIN_TRIPLE 继承内核构建的 env），
+并处理两处实测的不匹配：vendor 配方读 <它拿到的树>/.cache/fakeroot，而 unixnu
+把 fakeroot 放在上一级，用符号链接桥接而不是复制 36 MB；配方把产物写进它拿到
+的那棵树的 build/，wrapper 把它挪到 unixnu 的 <tree>/build/ 下。
+尚未出图：这一版第一次让 27 的 archive 阶段有希望走完。
+"""
+
+
+[[entry]]
+sha = "ae8daa67"
+state = "build-only"
+date = "2026-11-20"
+note = """27 profile 的内核档案里加了一条 build-k60-platform-archives.py，并用它
+编出 libArmDTPlatform.a 与 libArmCpu.a。原因是实测出来的：框架 components.toml
+里 ArmDTPlatform / ArmCpu 的 build = None，所以 [kernel].archives 里那两个
+component: 条目在通用构建器下是空操作，而 build-fileset-release-reference.py
+随后要读 tree/build/armdt-platform/libArmDTPlatform.a —— 16.6.1 线之所以没这个
+坑，是它自己的构建脚本先跑了两条 vendor 配方。
+同一次提交把那个脚本参数化（--tree/--driver/--fakeroot/--triple/--darwin/
+--version 全部可传，默认从 UNIXNU_SDKROOT/DARWIN_TRIPLE 继承内核构建的 env），
+并处理两处实测的不匹配：vendor 配方读 <它拿到的树>/.cache/fakeroot，而 unixnu
+把 fakeroot 放在上一级，用符号链接桥接而不是复制 36 MB；配方把产物写进它拿到
+的那棵树的 build/，wrapper 把它挪到 unixnu 的 <tree>/build/ 下。
+尚未出图：这一版第一次让 27 的 archive 阶段有希望走完。
+"""
+
+
+[[entry]]
+sha = "89e05fc7"
+state = "build-only"
+date = "2026-11-20"
+note = """27 profile 的内核档案里加了一条 build-k60-platform-archives.py，并用它
+编出 libArmDTPlatform.a 与 libArmCpu.a。原因是实测出来的：框架 components.toml
+里 ArmDTPlatform / ArmCpu 的 build = None，所以 [kernel].archives 里那两个
+component: 条目在通用构建器下是空操作，而 build-fileset-release-reference.py
+随后要读 tree/build/armdt-platform/libArmDTPlatform.a —— 16.6.1 线之所以没这个
+坑，是它自己的构建脚本先跑了两条 vendor 配方。
+同一次提交把那个脚本参数化（--tree/--driver/--fakeroot/--triple/--darwin/
+--version 全部可传，默认从 UNIXNU_SDKROOT/DARWIN_TRIPLE 继承内核构建的 env），
+并处理两处实测的不匹配：vendor 配方读 <它拿到的树>/.cache/fakeroot，而 unixnu
+把 fakeroot 放在上一级，用符号链接桥接而不是复制 36 MB；配方把产物写进它拿到
+的那棵树的 build/，wrapper 把它挪到 unixnu 的 <tree>/build/ 下。
+尚未出图：这一版第一次让 27 的 archive 阶段有希望走完。
+"""
+
+[[entry]]
+sha = "bfb8008e"
+state = "build-only"
+date = "2026-11-20"
+note = """把 0531-k60-audio-amp-probe-call.patch 的 hunk 上下文从三行收成一行，
+锚点只留 bsd_init_kprintf("calling vfsinit\n")。真因不是补丁写错，而是同一
+series 里排在它前面的 offline-component-load-probes.patch 在 vfsinit() 之后
+插了一整段 probe 块，等 0531 应用时原来的三行上下文已经不存在了：干净 feed
+（ac9718f）上 git apply --check 能过，因为那里还没插那段。
+尚未出图：这一版只让序列能走完，内核还没链接出来。
+"""
+
+
+[[entry]]
+sha = "30370cb9"
+state = "build-only"
+date = "2026-11-20"
+note = """上一条 bfb8008e 手写 hunk 头时把 0531 里 15 行说明性注释一起删了——那段
+注释是「为什么 call site 不能用 #if defined(XNU_PONG_AUDIO) 保护」的唯一记录：
+那个宏只到 PongAudioAmp.o，在 call site 用它保护会静默把调用编译掉。
+这次改成从 series 前缀重放里生成：在 scratch clone 里应用 0531 之前的全部补丁，
+把 bsd_init.c 改到目标内容，再让 git diff -U1 算 hunk 头，注释与上下文一起回来。
+行号随之从 699 变成 795，那是 0531 实际看到的树，不是干净 feed 的行号。
+尚未出图：这一版只让序列能走完，内核还没链接出来。
+"""
+
+
+[[entry]]
+sha = "d98844a2"
+state = "build-only"
+date = "2026-11-20"
+note = """新增 0533-k60-v-crypto-syntax.patch：arm64_isa_compatibility.h 只有在
+__apple_build_version__ > 5010000（也就是确定由 Apple 汇编器读这个文件）时才
+选 q 寄存器写法，本树用的是上游 clang，它的集成汇编器不认 sha256su0 q0, q1 /
+sha256h q18, q19, q4 这种操作数，于是 fileset reference 构建在
+sha256_compress_arm64.s 里报 invalid operand for instruction，链接走不到写
+link.filelist 那一步。v 寄存器写法（v0.4s）两家汇编器都收，所以把条件改成
+只看 __clang__。iOS 16 序列里 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-k60-v-crypto-syntax.patch
+是同一处改动，但 12377 序列没有等价条目，这里重新编号收录。
+尚未出图：这一版只让 corecrypto 的 asm 能编过，内核还没链接出来。
+"""
+
+
+[[entry]]
+sha = "d7cf3300"
+state = "build-only"
+date = "2026-11-20"
+note = """27 系列的链接缺口：fileset reference 在 snapshot-build.log:1171748 报六个未定义符号，
+全部来自 libArmCpu.a(ArmCpu.o) —— `_pong_cpu_startup_finished`、`_psci_smp_init/start_cpu/
+cpu_running/cpu_off`、`_pong_audio_amp_probe`。四个 psci 在 xnu-12377 里没有任何定义者（16 线那份
+`zzzz…-pong-psci-smp.patch` 的十个文件里有四个对 12377 拒收，不能重放）。
+
+取舍与证据：0532 的守卫改成 `#if !defined(PONG)`，因为本板机器配置既不定义 PONG 也不定义 BCM2837
+（构建日志里 `-DPONG` 与 `-DBCM2837` 各 0 次），所以「加宽守卫」等于没加；而 0532 与另一份互补副本
+插在 iokit/Kernel/IOCPU.cpp 同一个锚点上，后打的那条必然失败（重放实测 `patch failed:
+iokit/Kernel/IOCPU.cpp:62`）。0532 只存在于 patches/xnu-12377/series，16.6.1 板另有自己的
+`zzzz…-pong-cpu-start-completion.patch`（patches/xnu/series:74），所以这次改动不触碰已上机验证的
+16 线配方。
+
+新增 0540（真 psci_smp.c/.h + conf/files 一行）与 0541（跳过 CNTP_CTL_EL0 写），来自蓝牙线
+feat/xnu27-psci-target，对干净 ac9718f 树 apply 并用本机 507 个真实编译参数重放过。没有写桩：
+恒返回 KERN_FAILURE 的桩会把「这棵树不支持 SMP」焊进内核，之后 `PSCI start FAIL` 会被误读成硬件故障；
+单核是设备树的事实（dts/mondrian.dts 无 cpu@ 节点 ⇒ ml_get_cpu_count()=1），不是代码假装出来的。
+
+`_pong_audio_amp_probe` 是 0531 的弱引用，留给 audio 线把它做成真正可空；这里不用返回 0 的定义糊过去，
+否则 `AUDIO27 OK` 将无法区分「没接线」和「接了个空壳」。
+
+欠账：这一版还没有构建过，也没有上机。下一次 `build kernel`（默认 profile 即 27）是它的首次产物检验；
+判据仍是 docs/engineering/IOS27.md 的 F2 阶段门（arm_init → bsd_init → root-mount panic + cupid 一致）。
+"""
+
+[[entry]]
+sha = "77409a13"
+state = "build-only"
+note = """fix(ios27): drop the audio probe call from the 27 series —— 未上机。
+
+0531 的调用点只有一行：	bsd_init_kprintf("calling vfsinit\\n"); 之后取
+_pong_audio_amp_probe 的地址再做 NULL 判断。clang 确实发出了弱引用
+（bsd_init.o 里 desc=0x0040，N_WEAK_REF），但本机 ld64-port 只在 -kext 形态下接受
+未定义弱函数引用：-static 与 -dylib 都报 symbol(s) not found，而内核链接是
+LD = $(KC++) -nostdlib，最终解析成 -dynamic。所以「弱引用没生效」不是补丁写错了行，
+而是链接形态不接受。
+
+这棵树里没有任何东西定义它：27 线没有把 PongAudioAmp.o 编进内核（P-265 记的就是那个
+conf/files 钩子挂得太早，驱动器源码从未进过 bsd/conf/files），所以 ABI 表里这一项在
+这一轮只能是空的。按 Lead 的裁定，不加返回 0 的假定义 —— 否则 AUDIO27 OK 将无法区分
+「没接线」和「接了个空壳」。
+
+补丁文件本身（1033 B）与它的历史（bfb8008e 重发 -U1、30370cb9 恢复注释并让 git 生成
+hunk 头）都保留，注释留在 patches/xnu-12377/series 里说明为什么当前不列出；audio 线把
+钩子修好、PongAudioAmp.o 真正进内核的那次提交里，把这一行加回序列即可，不需要重建补丁。
+
+干净 ac9718f 树上重放：plan 101 个补丁，101 个全部干净应用。
+"""
+
+[[entry]]
+sha = "406198f5"
+state = "build-only"
+note = """ios27: run the conf/files hook after the tree is seeded, and name the seams —— 未上机。
+
+audio 线的提交，登记在这里是因为它改了两个会进镜像的构建脚本
+（scripts/build-ios27-linux.sh、scripts/build-xnu-generic.sh），iron-9 要求登记，
+否则任何一次 build 都会先被门禁拒掉。
+
+内容：P-265 记的那个钩子——`K60_CONF_FILES_HOOK` 原本在 `build-xnu-generic.sh` 第 10 行
+被调用，而 `.cache/xnu-work` 要到第 38 行才克隆出来，于是钩子每次都在一棵没有
+`bsd/conf/files` 的树上跑、每次都答「tree not seeded」，`|| echo` 又把失败变成一行日志。
+后果是音频源文件从未进入 `bsd/conf/files`，`PongAudioAmp.o` 从未编译，
+`pong_audio_amp_probe` 永远是未定义弱引用。修法：调用点移到最终 make 之前（第 832 行，
+与 16.6.1 线 `build-xnu-4k-baseline.sh:1429` 同位），失败改成终止构建，
+`refresh-xnu-generic.py` 重写时把块插回并断言锚点唯一。
+
+对 F1 的影响：`scripts/k60-conf-files-hook.py` 目前还不在树里，所以 `build-ios27-linux.sh`
+里的 Seam 1 是空操作；Seam 2 只给 `PongAudioAmp.o_CFLAGS_ADD` 传一个 `-DXNU_PONG_AUDIO=1`，
+对象没编进内核就没有作用。也就是说这一提交不会改变 stage-0 的产物，只是把钩子摆到正确位置。
+"""
+
+[[entry]]
+sha = "efbab43f"
+state = "build-only"
+note = """ios27: 说清 0531 什么时候可以回到序列里 —— 仅注释，产物不变。
+
+上一提交（77409a13）把 0531-k60-audio-amp-probe-call.patch 从
+`patches/xnu-12377/series` 里拿掉了，理由记在那 13 行注释里：clang 确实发出了
+N_WEAK_REF，但这个 ld64-port 只接受 -kext 形式的未定义弱函数引用，而内核是按
+static/dynamic 镜像链接的。本次只改注释的最后一句：把「等 PongAudioAmp.o 被
+force-load 进链接」这种没法直接检验的说法，换成一条可以 grep 的判据——
+`grep -c 'PongAudioAmp.o' <tree>/build/xnu/snapshot-obj/RELEASE_ARM64_BCM2837/link.filelist`
+至少为 1。同时写明「钩子修好了」不算判据：406198f5 已经把 conf/files 钩子挪到了
+正确位置，可 `scripts/k60-conf-files-hook.py` 至今不在树里，`PongAudioAmp.o` 仍然
+不会被编译，符号仍然没有定义。
+
+补丁序列条目与应用顺序均未变化，注释行不被解析器当作补丁，重放仍是 101 个补丁。
+"""
+
+[[entry]]
+sha = "8529cbf9"
+state = "build-only"
+note = """ios27: 链接后给 com.apple.kernel 补上集合自己的 cpusubtype，并收回「一核 PAC 等于全员」的说法。
+
+会进镜像的路径是 `scripts/build-ios27-linux.sh`：它在 `build kernel` 与 `build payload`
+之间新增一步 `scripts/k60-fileset-stamp.py --apply`，把 `$BOARD_DIR/kernel/kernel.macho`
+的 `com.apple.kernel` 子头 cpusubtype 改成集合自己的值（真实产物上就是 `0x180008` 这一个
+字节，`0x80`→`0xc0`），并把板目录提成 `BOARD_DIR` 与追加的 DTB 共用。工具的判据：外层必须
+`MH_FILESET`、`com.apple.kernel` 必须恰好一次、子头必须已经 `MH_EXECUTE` 且已带
+`MH_DYLIB_IN_CACHE`、已相等就打印 `already carries` 退 0（第二次跑不能因自己的输出失败）。
+
+state 记为 build-only 的理由：这条改动**没有被任何镜像使用过**。现有 round-17d 的
+`kernel.macho` 是在它之前构建的，而那次 payload 里躺着的仍是 P-278 的缺陷（普通 `ret` 写进
+`pacibsp` 函数），飞行门禁已经会拒绝它；要用上这一步必须重建 kernel + payload + 固件卷。
+所以本次不以「上机验证」登记，欠账写在这里。
+
+同提交还做了两件不改变产物的事：把 IOS27.md 的 arm64e 五项要求里第一条从 measured 降为
+partial（power 线 2026-11-20 审计：`APA=0b0101` 是 FPACCOMBINE，探针 GPA/GPI 读错位、只采
+1/8 核），并登记 P-281（计数器按被求和的对象命名）与 P-282（工具链发不出的标签不等于消费方
+判错）。
+"""

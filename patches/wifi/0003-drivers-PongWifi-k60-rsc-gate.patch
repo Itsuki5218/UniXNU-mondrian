@@ -1,0 +1,53 @@
+diff --git a/drivers/PongWifi/PongWifiPlatform.cpp b/drivers/PongWifi/PongWifiPlatform.cpp
+index 7632a67..66bbedc 100644
+--- a/drivers/PongWifi/PongWifiPlatform.cpp
++++ b/drivers/PongWifi/PongWifiPlatform.cpp
+@@ -690,6 +690,48 @@
+  if(!smmuLeaseLock)smmuLeaseLock=IOLockAlloc();
+ }
+ extern "C" bool pong_rpmh_vote(uint32_t address,uint32_t value) {
++ // K60 hardware note: touching the APSS RSC before its power/interconnect
++ // domain is proven can hard-hang the phone (K60-TOUCH-PARAMS.md:120,174).
++ // Default is therefore "RSC disabled": supplies() fails safe and the
++ // optional WiFi worker stops before any regulator/TCS write. Enable only
++ // after a read-only probe has shown 0x17a20000/TCS4 is accessible.
++ // Two levels, because the probe and the vote carry different risk:
++ //   k60_wifi_rsc=1  read TCS4 once, log it, and refuse every vote.
++ //                   A read that bus-errors is observable; a write to an
++ //                   unpowered RSC is not.
++ //   k60_wifi_rsc=2  allow the vote path, only after level 1 showed a sane TCS4.
++ // Anything else leaves RSC untouched and supplies() fails safe.
++ static uint32_t rscLevel;
++ if(!rscLevel) {
++  uint32_t flag=0;
++  if(!PE_parse_boot_argn("k60_wifi_rsc",&flag,sizeof flag)) flag=0;
++  if(flag==1||flag==2) {
++   // Level 1 or 2 both begin with the same read-only probe. Offsets are
++   // relative to the mapped RSC window; the TCS4 block base is the same
++   // 0xd00 + 4*0x2a0 that rawVote() uses, so a sane probe and a vote agree.
++   bool readable=rsc.open(0x17a20000,0x10000);
++   uint32_t id=0xffffffffu,caps=0xffffffffu,idle=0,st=0;
++   if(readable) {
++    constexpr unsigned tcs4=0xd00+4*0x2a0;
++    id=rsc.r(0);caps=rsc.r(0xc);idle=rsc.r(tcs4+0x18);st=rsc.r(tcs4+0x3c);
++    IOLog("PongWifi: RSC probe id=0x%08x caps=0x%08x tcs4Idle=0x%08x tcs4Status=0x%08x (level %u)\n",id,caps,idle,st,flag);
++   }
++   const unsigned count=(caps>>12)&63,ncpt=(caps>>27)&31;
++   if(!readable||caps==0xffffffffu||id==0xffffffffu||((id>>16)&255)>=3||count<8||ncpt<1||!idle) {
++    IOLog("PongWifi: RSC probe failed; leaving RSC untouched\n");
++    return false;
++   }
++   if(flag==1) {
++    IOLog("PongWifi: RSC probe-only mode; votes stay disabled\n");
++    return false;
++   }
++   rscLevel=2;
++  } else {
++   static bool said;
++   if(!said){said=true;IOLog("PongWifi: RSC votes disabled; boot with k60_wifi_rsc=1 for a read-only probe or 2 to vote\n");}
++   return false;
++  }
++ }
+  if(!powerLock)return false;
+  IOLockLock(powerLock);
+  bool ok=(rsc.v||rsc.open(0x17a20000,0x10000))&&rawVote(address,value);
