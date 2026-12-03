@@ -3,7 +3,62 @@
 > 本文件收纳 README 里的详细状态表与阶段性变更摘要。
 > README 只保留设备身份、八步进度、仓库结构与构建入口。
 
-本轮更新时间：2026-11-16
+本轮更新时间：2026-12-03
+
+### 当前结论（2026-12-03）：ACM 是 SpringBoard 的真正死点；项目暂停
+
+两条独立的线，现在都有结论了。
+
+**一、Data 线全部修好，但 UI 不在它上面。**
+20.00 GiB 窗口挂载 `error=0 rw=1`、骨架 5,322 目录、属主改成 `501:501` / `0:0`
+之后，用户态崩溃风暴从 `fileproviderd` 141 次/分降到 6 次/分、`mmaintenanced`
+归零，进度条明显变快——但 SpringBoard 的 `pc` 一位没动。所以容量/骨架/属主
+都是真实缺陷，**都不是卡白条的原因**。
+
+**二、真正的死点：`present_home` 里的 ACM。**
+`boot-0461-20261107.img` 的串口序列走到了 v15 从未到达的地方：
+
+```text
+[SpringBoard] Pong UI: step4 begin (present_home)
+ACM: LibCall_ACMContextCreate: returning, err = -5.
+Process[261] crashed: SpringBoard. Too many corpses being created.
+```
+
+`ACM` 是 Apple Credential Manager，需要 SEP；K60 没有，所以必然 `-5`。
+排除了 Data、AMFI/trust cache（`amfi NULL`、`K60ENT allow-list active`）、显示层
+（稳定 60 fps）之后，剩下的就是这一个硬件依赖。修法已给出成品：
+`userland/acm_compat.c` + `libpong-acm.dylib`（66,944 B，`__interpose` 段已验证），
+细节见 [ACM-STUCK-2026-12-03.md](ACM-STUCK-2026-12-03.md)。
+
+**三、Linux 构建链攻到 50 个障碍，停 iig。**
+工具链、SDK、xcrun 桩、6 个 host 工具、availability.pl、MIG 全部打通
+（`EXPORT_HDRS` 971 个），卡在 `iig` 的头搜索顺序，之后还有 1,594 个 `.c`。
+完整清单与可复现命令见 [BUILD-LINUX-2026-12-03.md](BUILD-LINUX-2026-12-03.md)，
+垫片在 `scripts/xnu-linux-shim/`。
+
+**四、项目暂停。** 卡点已经不是"再调一个参数"能解决的：把 ACM 拦下来需要重编
+内核，重编内核需要一条完整的 XNU 构建链（Linux 上还差 iig + 1,594 个文件，
+Mac 上缺 `iig` 因为 CLT 不含它）。这一步留给下一个接手的人。
+
+### 当前结论（2026-11-30）：Data 修到 20 GiB，重新进入 SpringBoard
+
+路径改了：不再重建内核，而是把设备上被整盘覆盖的 Data 窗口换成 Apple 种子容器 grow 出来的真卷。
+
+- 旧的 35,651,584 B 种子窗口被替换成 **21,476,933,632 B（20.00 GiB）**。做法是在 macOS 上
+  `diskutil apfs resizeContainer` 把 32 MiB 的 Apple 种子容器扩到 20 GiB（`fsck_apfs -n -x` exit 0，
+  卷 UUID 仍是 `1BCD69FF-24A5-48B1-94B6-8FE592B2F597`），回主机后用
+  `scripts/make-k60-gpt-data-stream.py` 流式包 GPT，`scripts/install-k60-data-replace.py`
+  只写 4 个非空段（16,818,176 B）并逐段读回，最后提交单块 SHNGROOT。
+- 设备判据（`console-20261130-215200-seed20g.log`）：`K60DATA UFS window dev=900000a path=/dev/disk5s1
+  bytes=500200000`、`K60DATA mount returned error=0 result=0 rw=1`、`mkdir ok=28/28`、
+  `Early boot complete`、`Pong UI: 20G81 compatibility library entered SpringBoard`、
+  `MiniIOMobileFramebuffer: 301 frames in 5002 ms (60 a second)`，ENOSPC / lowdisk /
+  `Mutex interlock` / `helper exec failed` 全部为 0。
+- **仍未完成：SpringBoard 主线程卡死**。同一次启动里 `Pong UI: main snapshot` 在 120 s 与 300 s
+  两次出现，`pc=1c103bad0 lr=1d0460140` 完全相同、`turns=0`——不是崩溃，是主线程一次 runloop
+  都没跑，所以屏幕只有黑底一条线。这是 UI 侧下一个要定位的点，不是本次 Data 修复引入的。
+- 新增坑：[`P-286`](PITFALLS.md)（mkapfs 的 cpm 条目必须按 paddr 升序）、
+  [`P-287`](PITFALLS.md)（整盘 flash 三窗图会毁掉真 Data 卷）。
 
 ### 重新审视后的当前结论（2026-11-16）
 
