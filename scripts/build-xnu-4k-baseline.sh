@@ -112,12 +112,12 @@ for PATCH in "${PATCHES[@]}"; do
     continue
   fi
   if [ "$(basename "$PATCH")" = "ios16-native-ufs-personality.patch" ] && \
-     rg -q "'IOClass'[[:space:]]*= NativeUfs;" .cache/xnu-work/iokit/KernelConfigTables.cpp; then
+     grep -qE "'IOClass'[[:space:]]*= NativeUfs;" .cache/xnu-work/iokit/KernelConfigTables.cpp; then
     echo "Already present: NativeUfs personality in KernelConfigTables.cpp"
     continue
   fi
   if [ "$(basename "$PATCH")" = "native-ram-block-personality.patch" ] && \
-     rg -q "'IOClass'[[:space:]]*= NativeRamBlock;" .cache/xnu-work/iokit/KernelConfigTables.cpp; then
+     grep -qE "'IOClass'[[:space:]]*= NativeRamBlock;" .cache/xnu-work/iokit/KernelConfigTables.cpp; then
     echo "Already present: NativeRamBlock personality in KernelConfigTables.cpp"
     continue
   fi
@@ -1050,7 +1050,7 @@ if [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ]; then
     KERNEL_EXTRA_ARCHIVES="$KERNEL_EXTRA_ARCHIVES -Wl,-force_load,$ARMCPU_ARCHIVE"
     KERNEL_ARCHIVE_DEPENDENCIES="$KERNEL_ARCHIVE_DEPENDENCIES $ARMCPU_ARCHIVE"
   fi
-  if [ "${XNU_NATIVE_UFS:-0}" = 1 ]; then
+  if [ "${XNU_NATIVE_UFS:-0}" = 1 ] && [ -z "${XNU_BOOTSTRAP:-}" ]; then
     UFS_ARCHIVE=$ROOT/build/native-ufs/libNativeUfs.a
     test -f "$UFS_ARCHIVE"
     KERNEL_EXTRA_ARCHIVES="$KERNEL_EXTRA_ARCHIVES -Wl,-force_load,$UFS_ARCHIVE"
@@ -1204,7 +1204,7 @@ if [ "$PONG_ADRENO_PLATFORM" != 0 ] && [ "$PONG_ADRENO_PLATFORM" != 1 ]; then
   echo 'XNU_PONG_ADRENO_PLATFORM must be 0 or 1' >&2
   exit 1
 fi
-if [ "$PONG_ADRENO_PLATFORM" = 1 ]; then
+if [ "$PONG_ADRENO_PLATFORM" = 1 ] && [ -z "${XNU_BOOTSTRAP:-}" ]; then
   if [ "$ARM_DT_PLATFORM" != 1 ] || [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ]; then
     echo 'Pong Adreno support requires the native Pong DT profile' >&2
     exit 1
@@ -1274,7 +1274,7 @@ if [ -z "${XNU_BOOTSTRAP:-}" ] && [ "$ARM_DT_PLATFORM" = 1 ] && [ "${XNU_SOURCE_
     PLATFORM_ARCHIVES="$PLATFORM_ARCHIVES -Wl,-force_load,$ARMCPU_ARCHIVE"
     PLATFORM_DEPENDENCIES="$PLATFORM_DEPENDENCIES $ARMCPU_ARCHIVE"
   fi
-  if [ "${XNU_NATIVE_UFS:-0}" = 1 ]; then
+  if [ "${XNU_NATIVE_UFS:-0}" = 1 ] && [ -z "${XNU_BOOTSTRAP:-}" ]; then
     UFS_ARCHIVE=$ROOT/build/native-ufs/libNativeUfs.a
     test -f "$UFS_ARCHIVE"
     PLATFORM_ARCHIVES="$PLATFORM_ARCHIVES -Wl,-force_load,$UFS_ARCHIVE"
@@ -1440,7 +1440,7 @@ make -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}" SDKROOT="${XNU_SDKROOT:-iph
   DEPLOYMENT_TARGET_FLAGS="-miphoneos-version-min=${UNIXNU_IOS_TARGET:-16.0} -DXNU_TARGET_OS_IOS" \
   DEPLOYMENT_LINKER_FLAGS="-Wl,-ios_version_min,${UNIXNU_IOS_TARGET:-16.0}" \
   RC_DARWIN_KERNEL_VERSION="$XNU_DARWIN" RC_ProjectSourceVersion="$XNU_VERSION" \
-  BUILD_LTO=0 BOUND_CHECKS=0 BUILD_WERROR="${XNU_BUILD_WERROR:-0}" MAKEJOBS=-j"${JOBS:-4}" \
+  BUILD_LTO=0 BUILD_DSYM=0 BOUND_CHECKS=0 BUILD_WERROR="${XNU_BUILD_WERROR:-0}" MAKEJOBS=-j"${JOBS:-4}" \
   RC_NONARCH_CFLAGS="$EXTRA_CFLAGS" "${EXTRA_MAKE_ARGS[@]}" \
   OBJROOT="$ROOT/build/xnu/ios-obj" SYMROOT="$ROOT/build/xnu/ios-sym" DSTROOT="$ROOT/build/xnu/ios-dst"
 if [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ] && [ "$CRYPTO_BOOTSTRAP_MODE" = source ]; then

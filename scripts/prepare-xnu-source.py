@@ -49,12 +49,22 @@ if __name__ == '__main__':
         raise SystemExit('Create the local XNU work source before preparing headers')
     if not CACHE.exists():
         CACHE.parent.mkdir(parents=True, exist_ok=True)
-        CACHE.write_bytes(fetch(URL))
+        _local = Path('/mnt/d/DSH/_repos/wsl-setup/cache') / CACHE.name
+        if _local.is_file():
+            CACHE.write_bytes(_local.read_bytes())
+            print(f'prepare-xnu-source: using local {CACHE.name}')
+        else:
+            CACHE.write_bytes(fetch(URL))
     entries = json.loads(CACHE.read_text())
     crypto_cache = CACHE.with_name(f'xnu-driverkit-crypto-{TAG.removeprefix("xnu-")}.json')
     if not crypto_cache.exists():
         crypto_url = URL.replace('/DriverKit?', '/DriverKit/crypto?')
-        crypto_cache.write_bytes(fetch(crypto_url))
+        _local = Path('/mnt/d/DSH/_repos/wsl-setup/cache') / crypto_cache.name
+        if _local.is_file():
+            crypto_cache.write_bytes(_local.read_bytes())
+            print(f'prepare-xnu-source: using local {crypto_cache.name}')
+        else:
+            crypto_cache.write_bytes(fetch(crypto_url))
     for entry in json.loads(crypto_cache.read_text()):
         entry['relative'] = 'crypto/' + entry['name']
         entries.append(entry)
@@ -65,7 +75,12 @@ if __name__ == '__main__':
         if not trust_cache.exists():
             url = ('https://api.github.com/repos/apple-oss-distributions/xnu/'
                    f'contents/EXTERNAL_HEADERS/TrustCache?ref={trust_tag}')
-            trust_cache.write_bytes(fetch(url))
+            _local = Path('/mnt/d/DSH/_repos/wsl-setup/cache') / trust_cache.name
+            if _local.is_file():
+                trust_cache.write_bytes(_local.read_bytes())
+                print(f'prepare-xnu-source: using local {trust_cache.name}')
+            else:
+                trust_cache.write_bytes(fetch(url))
         trust_destination = Path('.cache/xnu-work/EXTERNAL_HEADERS/TrustCache')
         def restore_trust(entry):
             return restore(entry, trust_destination, trust_tag)

@@ -14,6 +14,8 @@ allocates numbers in this file and the lanes read it before writing one.
 | P-283 | wifi | an archive that passes arch/provenance can still be a stub container |
 | P-284 | cellular | a preflight that must stay pending cannot borrow the flight ledger's verdict |
 | P-285 | audio | a bare `void *` across an io boundary compiles and links; only a type pair does not |
+| P-286 | lead | an mkapfs checkpoint map is rejected for its entry order, not its contents |
+| P-287 | lead | flashing the three-window image takes the real Data volume with it |
 
 Rules:
 

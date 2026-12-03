@@ -7523,3 +7523,43 @@ flag) yet」；`CPU_SUBTYPE_ARM64E_KERNEL_PTRAUTH_ABI_MASK = 0x40000000` 只在 
 一般化教训：判「我们的产物没问题、是消费方太严」之前，要做两件事而不是一件——按 P-280 把消费方
 接受过的同类产物逐字段摆开，**并且**确认自己的工具链能不能表达它要求的那个值。一个只会写一种形式的
 编译器是流水线的缺陷；修法要落在能把值写对的地方，并配一个拒绝代劳其余字段的门禁。
+
+### P-286 mkapfs 生成的 checkpoint map 条目必须按 paddr 升序
+
+**症状**：自己用 `mkapfs` 造 20 GiB APFS 容器装进 Data 窗口后，设备报
+`nx_checkpoint_load_data:370: disk2s1 unexpected checkpoint map entry address: 0x44, expected 0x42`、
+`nx_checkpoint_find_valid_checkpoint:529: xid 1 data for checkpoint at index 0 couldn't be loaded: 92`、
+`nx_mount:1549: disk2s1 failed to find valid checkpoint: 2`，随后 `PONG APFS: Data UUID wait timed out`、
+`K60DATA UFS Data window not published`、`K60DATA attempt returned error=2`，最后 `K60DATA` 失败 panic。
+
+**根因**：XNU 的 `nx_checkpoint_load_data` 逐条校验 cpm 条目，要求第 i 条正好指向 `xp_data_base + i`
+（0x42=66 是它期望的下一块，0x44=68 是实际读到的）。mkapfs 按对象类型顺序写条目：
+REAPER@65、OMAP@68、BTREE@66、BTREE@67，第二条就越界。Apple 的种子容器是 31,32,33,34 严格升序。
+容器的 checksum 全部正确、`apfsck` 也通过——坏的不是数据，是映射表的排列。
+
+**修法**：把 cpm 的 4 条条目按 paddr 排序后写回，重算该块 Fletcher64（只改块 1 的 4 KiB）。
+之后 `nx_mount:1553: disk5 checkpoint search: largest xid 1, best xid 1 @ 1` 即通过，
+`K60DATA mount returned error=0 result=0 rw=1` 恢复正常。
+
+**一般化**：判「文件系统损坏」之前先读消费方的校验顺序；一个只在自己工具里自洽的容器，
+换个内核就是坏的。
+
+### P-287 整盘 flash 三窗镜像会把设备上的真 Data 卷一起打回种子
+
+**症状**：`fastboot flash unixnu` 写 7.8 GB 三窗图之后，Data 窗口从 19.87 GiB 回落成 35,651,584 B，
+每次启动都是 `fs_tx_enter_internal:27257: disk3s1 ... ENOSPC ... free_blocks 296 (reserved ranges total
+blocks: 6920)`、`apfs_lowdisk_check_volume:286: sending lowdisk notification: 8192`，
+几秒后 `CoreData: error: NSSQLiteErrorDomain : 13`（SQLITE_FULL），最后
+`Mutex interlock[...] timeout after 12582912 ticks ... @lock_mtx.c:320` panic 并复位回 bootloader。
+
+**根因**：`scripts/build-k60-root-image.py` 产出的三窗图里，Data 只是 32 MiB 的 fresh-install 种子。
+而设备上真 Data 卷的 NXSB 就在这个窗口的头 35,651,584 B 之内——整盘写等于覆盖它的超级块，
+原卷无法恢复。`docs/engineering/BOOT-PROCEDURE.md` 已写明「once Data is covered by the 7.8 GB image
+it falls back to the 32 MiB seed」，但那里只有警告，没有可执行的替换路径，所以照着刷就会踩。
+
+**修法**：只更新 `boot.img`，分区用 `scripts/install-k60-data-replace.py` 按非空段写入并逐段读回，
+窗口大小受 `patches/xnu/0302-data-cap-execerr-kxp.patch` 的 `0x600000000`（24 GiB）约束。
+真正的 Data 只能用 Apple 种子容器 grow（macOS `diskutil apfs resizeContainer`）后重新装窗。
+
+**一般化**：窗口声明和窗口内容是两件事——覆盖前者会把后者一起带走；「种子」这个名字掩盖了
+它可能就是正在使用的数据卷。
