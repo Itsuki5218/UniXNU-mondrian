@@ -1,0 +1,33 @@
+#!/bin/sh
+# Minimal xcrun stand-in for the Linux XNU build.
+SDK_IOS=/opt/iPhoneOS17.0.3.sdk
+args="$*"
+case "$args" in
+  *-sdk\ macosx*-show-sdk-path*)   echo "/" ;;
+  *-show-sdk-path*)
+      case "$args" in
+        *macosx*) echo "/" ;;
+        *)        echo "$SDK_IOS" ;;
+      esac ;;
+  *-show-sdk-version*)
+      case "$args" in
+        *macosx*) echo "10.15" ;;
+        *)        echo "17.0" ;;
+      esac ;;
+  *-show-sdk-platform-path*)
+      case "$args" in
+        *macosx*) echo "/Platforms/MacOSX.platform" ;;
+        *)        echo "$SDK_IOS/Platforms/iPhoneOS.platform" ;;
+      esac ;;
+  *-find*)
+      tool=$(echo "$args" | sed 's/.*-find \([^ ]*\).*/\1/')
+      case "$tool" in
+        clang)  echo "/usr/bin/clang-18" ;;
+        flex)   command -v flex 2>/dev/null || echo "/usr/bin/flex" ;;
+        bison)  command -v bison 2>/dev/null || echo "/usr/bin/bison" ;;
+        gm4)    command -v m4 2>/dev/null || echo "/usr/bin/m4" ;;
+        codesign_allocate) echo "/opt/unixnu-linux/CommandLineTools/usr/bin/codesign_allocate" ;;
+        *)      command -v "$tool" 2>/dev/null || echo "/opt/unixnu-linux/CommandLineTools/usr/bin/$tool" ;;
+      esac ;;
+  *) echo "" ;;
+esac

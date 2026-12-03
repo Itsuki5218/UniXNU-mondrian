@@ -1,0 +1,26 @@
+#!/bin/bash
+# Apple mig wrapper equivalent for Linux.
+# Splits arguments: preprocessor flags (-I/-D/-U, including the two-argument
+# forms) feed clang -E; everything else feeds migcom.
+MIGCOM=/opt/unixnu-linux/CommandLineTools/usr/libexec/migcom
+CPP=/usr/bin/clang-18
+
+cpp_args=(-E -x c -P)
+mig_args=()
+defs=""
+prev=""
+for a in "$@"; do
+    case "$prev" in
+        -I|-D|-U) cpp_args+=("$a"); prev=""; continue ;;
+    esac
+    case "$a" in
+        -arch|-isysroot) prev="-skip"; continue ;;
+        -skip) prev=""; continue ;;
+        -I|-D|-U) prev="$a"; continue ;;
+        -I*|-D*|-U*) cpp_args+=("$a"); continue ;;
+        *.defs) defs="$a"; continue ;;
+        *) mig_args+=("$a") ;;
+    esac
+done
+[ -z "$defs" ] && { echo "pong-mig: no .defs input (args: $*)" >&2; exit 1; }
+"$CPP" "${cpp_args[@]}" "$defs" | "$MIGCOM" "${mig_args[@]}"

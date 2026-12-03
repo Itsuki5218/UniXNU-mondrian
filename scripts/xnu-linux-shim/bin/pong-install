@@ -1,0 +1,8 @@
+#!/bin/bash
+# Stand-in for XNU's SETUP/installfile on Linux: system install, minus the
+# macOS-only -S flag.
+args=()
+for a in "$@"; do
+    [ "$a" = "-S" ] || args+=("$a")
+done
+exec /usr/bin/install "${args[@]}"
